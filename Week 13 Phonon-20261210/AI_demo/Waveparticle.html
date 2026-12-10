@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>從平面波到波包 (Wave Packet Synthesis)</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 30px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+      text-align: center;
+    }
+    h2 { color: #64b5f6; margin-bottom: 5px; font-size: 28px; }
+    p { color: #9e9e9e; margin-bottom: 25px; font-size: 16px; }
+    
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+    
+    canvas {
+      background-color: #1a1a1a;
+      border: 2px solid #333;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      max-width: 100%;
+    }
+
+    .controls {
+      width: 800px;
+      max-width: 90%;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #1e1e1e;
+      border-radius: 12px;
+      border: 1px solid #444;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .control-group {
+      flex: 1;
+      min-width: 250px;
+      text-align: left;
+    }
+
+    .control-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #ffca28;
+    }
+
+    input[type=range] {
+      width: 100%;
+      cursor: pointer;
+    }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      color: #90caf9;
+      cursor: pointer;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    button:hover { background-color: #b71c1c; }
+
+    .explanation {
+      margin-top: 25px;
+      color: #bbb;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+      line-height: 1.6;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #333;
+    }
+    .explanation span { font-weight: bold; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <h2>從平面波到波包 (Fourier Synthesis of a Wave Packet)</h2>
+  <p>透過線性疊加多個擁有不同波數 (k) 的平面波，觀察局部化波包的誕生</p>
+
+  <div class="dashboard">
+    <canvas id="waveCanvas" width="900" height="300"></canvas>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="nSlider">平面波數量 (N) : <span id="nVal" style="color: #fff;">21</span></label>
+        <input type="range" id="nSlider" min="1" max="101" step="2" value="21">
+        <small style="color: #888;">N = 1 時為無限延伸的單一平面波</small>
+      </div>
+
+      <div class="control-group">
+        <label for="dkSlider">波數分佈寬度 (Δk) : <span id="dkVal" style="color: #fff;">2.0</span></label>
+        <input type="range" id="dkSlider" min="0.1" max="5.0" step="0.1" value="2.0">
+        <small style="color: #888;">控制動量空間的展開範圍</small>
+      </div>
+
+      <div class="control-group" style="display: flex; flex-direction: column; justify-content: center; gap: 15px;">
+        <label class="checkbox-group">
+          <input type="checkbox" id="showComps" checked> 顯示底層的獨立平面波
+        </label>
+        <label class="checkbox-group">
+          <input type="checkbox" id="trackView" checked> 追蹤波包視角 (跟隨群速度)
+        </label>
+        <button onclick="resetTime()">🔄 重置波包位置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="explanation">
+    <h3>這裡展示了哪些物理原理？</h3>
+    <ul>
+      <li><span>傅立葉疊加：</span>黃色粗線是所有細線（獨立平面波）的加總。在中心區域，波峰與波峰對齊產生<b>建設性干涉</b>；在兩側，波峰與波谷錯開產生<b>破壞性干涉</b>，將能量限制在一個局部區域內。</li>
+      <li><span>測不準原理 (Uncertainty Principle)：</span>試著將「波數分佈寬度 (Δk)」拉大。你會發現包含的頻率越雜（Δk 越大），合成出來的波包在空間上就越窄（Δx 越小）。這完美體現了 $\Delta x \Delta k \ge 1/2$ 的物理法則。</li>
+      <li><span>相速度 vs. 群速度：</span>勾選「追蹤波包視角」。在這個跟隨包絡線移動的座標系中，你可以清楚看到波包的外殼是靜止的（代表群速度 $v_g$），但內部的載波紋路依然在不斷往前鑽動（代表相速度 $v_p$）。這展示了色散介質中 $v_p \neq v_g$ 的動態特徵。</li>
+    </ul>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const nSlider = document.getElementById('nSlider');
+    const nVal = document.getElementById('nVal');
+    const dkSlider = document.getElementById('dkSlider');
+    const dkVal = document.getElementById('dkVal');
+    const showComps = document.getElementById('showComps');
+    const trackView = document.getElementById('trackView');
+
+    let time = 0;
+    // 物理常數設定
+    const k0 = 3.0;      // 中心波數
+    const vp = 10.0;     // 相速度 Phase Velocity (內部波紋移動速度)
+    const vg = 3.0;      // 群速度 Group Velocity (整個波包移動速度)
+
+    function resetTime() {
+      // 將時間重置，讓波包回到畫面左側
+      let W_real = canvas.width / 40;
+      time = -W_real / 2 / vg; 
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      let N = parseInt(nSlider.value);
+      let dk_total = parseFloat(dkSlider.value);
+      nVal.innerText = N;
+      dkVal.innerText = dk_total.toFixed(1);
+
+      let waves = [];
+      let sumA = 0;
+      
+      // 定義高斯波包在動量空間 (k-space) 的標準差
+      let sigma_k = dk_total / 4; 
+
+      // 產生 N 個平面波
+      for(let i = 0; i < N; i++) {
+        let k = k0;
+        if (N > 1) {
+          // 將 k 值均勻分佈在 k0 ± Δk/2 的範圍內
+          k = k0 + (i / (N - 1) - 0.5) * dk_total;
+        }
+        
+        // 振幅服從高斯分佈 (Gaussian Envelope)
+        let A = (N === 1 || sigma_k === 0) ? 1 : Math.exp(-0.5 * Math.pow((k - k0) / sigma_k, 2));
+        
+        // 色散關係 (Dispersion Relation)
+        // 泰勒展開: ω(k) ≈ ω(k0) + (dω/dk)*(k - k0) = vp*k0 + vg*(k - k0)
+        let w = vp * k0 + vg * (k - k0);
+        
+        waves.push({ k: k, w: w, A: A });
+        sumA += A;
+      }
+
+      let scale = 40; // 空間縮放比例 (像素/物理長度)
+      let isTracking = trackView.checked;
+
+      // 1. 繪製獨立平面波 (Component Waves)
+      if (showComps.checked) {
+        ctx.lineWidth = 1;
+        // 為了避免畫面太亂，當 N 過大時，限制繪製的透明度
+        let alpha = Math.max(0.08, 1.5 / N);
+        
+        for(let w of waves) {
+          ctx.beginPath();
+          // 用顏色區分不同的頻率 (藍色到紫色)
+          let hue = 200 + ((w.k - k0) / (dk_total || 1)) * 80; 
+          ctx.strokeStyle = `hsla(${hue}, 80%, 65%, ${alpha})`;
+          
+          for(let px = 0; px <= canvas.width; px += 2) {
+            let x_screen = (px - canvas.width / 2) / scale;
+            let x_abs = isTracking ? x_screen + vg * time : x_screen;
+            
+            let y = w.A * Math.cos(w.k * x_abs - w.w * time);
+            
+            // 將振幅標準化並映射到畫布
+            let py = canvas.height / 2 - (y / sumA * 120); 
+            if (px === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // 2. 繪製疊加後的波包 (Resultant Wave Packet)
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffca28'; // 亮黃色
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#ffca28';
+      ctx.beginPath();
+      
+      for(let px = 0; px <= canvas.width; px += 2) {
+        let x_screen = (px - canvas.width / 2) / scale;
+        // 如果開啟追蹤視角，畫面中心永遠鎖定在 vg * time 的位置
+        let x_abs = isTracking ? x_screen + vg * time : x_screen;
+        
+        let ySum = 0;
+        for(let w of waves) {
+          ySum += w.A * Math.cos(w.k * x_abs - w.w * time);
+        }
+        
+        let py = canvas.height / 2 - (ySum / sumA * 120);
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      
+      // 清除發光效果，避免影響下一幀
+      ctx.shadowBlur = 0; 
+
+      time += 0.015;
+      requestAnimationFrame(draw);
+    }
+
+    // 啟動動畫
+    draw();
+  </script>
+</body>
+</html>

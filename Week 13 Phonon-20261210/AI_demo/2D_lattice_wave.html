@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D 三角晶格聲子波傳播模擬</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #f4f4f9;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .app-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 320px;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    select {
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    canvas {
+      background: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 0.85rem;
+      color: #666;
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-faint {
+      width: 10px; height: 10px; border-radius: 50%; background: rgba(200, 200, 200, 0.5); border: 1px dashed #999;
+    }
+    .dot-solid {
+      width: 10px; height: 10px; border-radius: 50%; background: #007bff;
+    }
+    .dot-highlight {
+      width: 12px; height: 12px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 5px rgba(255, 59, 48, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>2D 三角晶格聲子波傳播模擬</h1>
+
+  <div class="app-container">
+    <!-- 控制面板 -->
+    <div class="controls">
+      <div class="control-group">
+        <div class="control-header">
+          <label for="kx">波矢 X 方向 (kx)</label>
+          <span id="kx-val">1.00</span>
+        </div>
+        <input type="range" id="kx" min="-3.14" max="3.14" step="0.01" value="1.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="ky">波矢 Y 方向 (ky)</label>
+          <span id="ky-val">0.00</span>
+        </div>
+        <input type="range" id="ky" min="-3.14" max="3.14" step="0.01" value="0.0">
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="mode">振動模式</label>
+        </div>
+        <select id="mode">
+          <option value="longitudinal">縱波 (Longitudinal)</option>
+          <option value="transverse">橫波 (Transverse)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="speed">動畫速度</label>
+          <span id="speed-val">1.0</span>
+        </div>
+        <input type="range" id="speed" min="0" max="3" step="0.1" value="1.0">
+      </div>
+      
+      <hr style="border: 0; border-top: 1px solid #eee; width: 100%;">
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="hl-type">觀察特定原子 (高亮標記)</label>
+        </div>
+        <select id="hl-type">
+          <option value="none">無 (全部顯示為藍色)</option>
+          <option value="row">標記特定橫排 (Row)</option>
+          <option value="column">標記特定直列 (Zigzag Column)</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="hl-index-group" style="display: none;">
+        <div class="control-header">
+          <label for="hl-index" id="hl-index-label">選擇編號</label>
+          <span id="hl-index-val">8</span>
+        </div>
+        <input type="range" id="hl-index" min="1" max="15" step="1" value="8">
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="dot-faint"></div> <span>平衡位置 (Equilibrium)</span></div>
+        <div class="legend-item"><div class="dot-solid"></div> <span>一般原子位移</span></div>
+        <div class="legend-item"><div class="dot-highlight"></div> <span>被標記的觀察對象</span></div>
+      </div>
+    </div>
+
+    <!-- 畫布 -->
+    <div>
+      <canvas id="simulationCanvas" width="500" height="500"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('simulationCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // UI 元素
+    const elKx = document.getElementById('kx');
+    const elKy = document.getElementById('ky');
+    const elMode = document.getElementById('mode');
+    const elSpeed = document.getElementById('speed');
+    const elHlType = document.getElementById('hl-type');
+    const elHlIndex = document.getElementById('hl-index');
+    const groupHlIndex = document.getElementById('hl-index-group');
+    const labelHlIndex = document.getElementById('hl-index-label');
+    
+    const valKx = document.getElementById('kx-val');
+    const valKy = document.getElementById('ky-val');
+    const valSpeed = document.getElementById('speed-val');
+    const valHlIndex = document.getElementById('hl-index-val');
+
+    // 三角晶格設定
+    const spacing = 32; // 原子基礎間距 (a)
+    const heightSpacing = spacing * Math.sqrt(3) / 2; // 排與排之間的垂直距離
+    
+    // 計算最大排數與列數
+    const cols = Math.floor(canvas.width / spacing) - 1;
+    const rows = Math.floor(canvas.height / heightSpacing) - 1;
+    const amplitude = 12; // 振動振幅
+
+    // 狀態變數
+    let time = 0;
+
+    // 更新介面顯示
+    function updateUI() {
+      valKx.innerText = parseFloat(elKx.value).toFixed(2);
+      valKy.innerText = parseFloat(elKy.value).toFixed(2);
+      valSpeed.innerText = parseFloat(elSpeed.value).toFixed(1);
+      valHlIndex.innerText = elHlIndex.value;
+      
+      const hlType = elHlType.value;
+      if (hlType === 'none') {
+        groupHlIndex.style.display = 'none';
+      } else {
+        groupHlIndex.style.display = 'flex';
+        if (hlType === 'row') {
+          labelHlIndex.innerText = '選擇橫排編號 (由上至下)';
+          elHlIndex.max = rows - 1;
+        } else {
+          // 在交錯的三角晶格中，直列會呈現稍微的 Z 字型 (Zigzag)
+          labelHlIndex.innerText = '選擇直列編號 (由左至右)';
+          elHlIndex.max = cols - 1;
+        }
+        
+        if (parseInt(elHlIndex.value) > parseInt(elHlIndex.max)) {
+          elHlIndex.value = elHlIndex.max;
+          valHlIndex.innerText = elHlIndex.max;
+        }
+      }
+    }
+
+    // 繪製函數
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const kx = parseFloat(elKx.value);
+      const ky = parseFloat(elKy.value);
+      const mode = elMode.value;
+      const speed = parseFloat(elSpeed.value);
+      const hlType = elHlType.value;
+      const hlIndex = parseInt(elHlIndex.value);
+
+      const kMagnitude = Math.sqrt(kx * kx + ky * ky);
+      
+      let ux = 0;
+      let uy = 0;
+
+      if (kMagnitude > 0) {
+        if (mode === 'longitudinal') {
+          ux = kx / kMagnitude;
+          uy = ky / kMagnitude;
+        } else {
+          ux = -ky / kMagnitude;
+          uy = kx / kMagnitude;
+        }
+      } else {
+        if (mode === 'longitudinal') { ux = 1; uy = 0; }
+        else { ux = 0; uy = 1; }
+      }
+
+      // 遍歷三角晶格
+      for (let j = 1; j < rows; j++) {
+        for (let i = 1; i < cols; i++) {
+          
+          // 三角晶格核心邏輯：交錯平移 (Staggered rows)
+          // 若為奇數排，則 X 座標向右偏移半個間距
+          const offsetX = (j % 2 !== 0) ? (spacing / 2) : 0;
+          
+          const x0 = i * spacing + offsetX;
+          const y0 = j * heightSpacing;
+
+          // 繪製平衡位置 (淺色參考點)
+          ctx.beginPath();
+          ctx.arc(x0, y0, 3, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(150, 150, 150, 0.4)';
+          ctx.stroke();
+
+          // 判斷是否高亮
+          let isHighlighted = false;
+          if (hlType === 'column' && i === hlIndex) isHighlighted = true;
+          if (hlType === 'row' && j === hlIndex) isHighlighted = true;
+
+          // 計算相位：為了直觀對應波向量滑桿，我們使用縮放後的真實空間座標
+          const phase = kx * (x0 / spacing) + ky * (y0 / spacing);
+          
+          // 計算位移量
+          const displacement = amplitude * Math.cos(phase - time);
+
+          const x = x0 + displacement * ux;
+          const y = y0 + displacement * uy;
+
+          // 繪製位移後的原子
+          ctx.beginPath();
+          const atomRadius = isHighlighted ? 6 : 4.5;
+          ctx.arc(x, y, atomRadius, 0, Math.PI * 2);
+          ctx.fillStyle = isHighlighted ? '#ff3b30' : '#007bff';
+          ctx.fill();
+        }
+      }
+
+      // 時間推進
+      time += speed * 0.05;
+
+      // 遞迴呼叫
+      requestAnimationFrame(draw);
+    }
+
+    // 綁定事件監聽
+    elKx.addEventListener('input', updateUI);
+    elKy.addEventListener('input', updateUI);
+    elSpeed.addEventListener('input', updateUI);
+    elHlType.addEventListener('change', updateUI);
+    elHlIndex.addEventListener('input', updateUI);
+
+    // 初始化
+    updateUI();
+    draw();
+  </script>
+</body>
+</html>

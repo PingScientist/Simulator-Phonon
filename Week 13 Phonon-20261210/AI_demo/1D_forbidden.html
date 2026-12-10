@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>聲子動力學限制 (Kinematic Restriction)</title>
+    <script>
+      MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f4f9; color: #333; text-align: center; padding: 20px; }
+        h1 { color: #2c3e50; }
+        .container { display: flex; justify-content: center; gap: 30px; align-items: flex-start; max-width: 900px; margin: 0 auto; }
+        canvas { background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .controls { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: left; width: 300px; }
+        .slider-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input[type="range"] { width: 100%; }
+        .info { background: #e8f4f8; padding: 15px; border-radius: 6px; border-left: 4px solid #3498db; margin-top: 15px; font-size: 0.95rem; line-height: 1.5; }
+        .mismatch { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>1D 聲子合成的幾何禁止證明</h1>
+    
+    <div class="container">
+        <canvas id="dispersionCanvas" width="500" height="400"></canvas>
+        
+        <div class="controls">
+            <div class="slider-group">
+                <label for="k1Slider">波數 $k_1$ : <span id="k1Val">0.60</span></label>
+                <input type="range" id="k1Slider" min="0.1" max="1.5" step="0.05" value="0.6">
+            </div>
+            <div class="slider-group">
+                <label for="k2Slider">波數 $k_2$ : <span id="k2Val">0.80</span></label>
+                <input type="range" id="k2Slider" min="0.1" max="1.5" step="0.05" value="0.8">
+            </div>
+            
+            <div class="info">
+                <strong>狀態數據：</strong><br>
+                $\omega(k_1)$ = <span id="w1Val">0.00</span><br>
+                $\omega(k_2)$ = <span id="w2Val">0.00</span><br>
+                合成總能量 = <span id="wSumVal" style="color:#e74c3c; font-weight:bold;">0.00</span><br>
+                合法能量 $\omega(k_3)$ = <span id="w3Val" style="color:#2ecc71; font-weight:bold;">0.00</span><br><br>
+                <span class="mismatch">能量誤差 $\Delta\omega$ = <span id="deltaW">0.00</span></span><br>
+                (因為誤差 > 0，合成失敗！)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('dispersionCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        
+        // 座標轉換 (k_max = Pi, w_max = 1)
+        const margin = 50;
+        const kMax = Math.PI;
+        function getX(k) { return margin + (k / kMax) * (W - 2 * margin); }
+        function getY(w) { return H - margin - w * (H - 2 * margin); }
+        
+        // 色散關係 w = sin(k/2)
+        function omega(k) { return Math.sin(k / 2); }
+
+        function drawArrow(fromx, fromy, tox, toy, color) {
+            const headlen = 10; 
+            const dx = tox - fromx, dy = toy - fromy;
+            const angle = Math.atan2(dy, dx);
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(fromx, fromy); ctx.lineTo(tox, toy); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(tox, toy);
+            ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.fill();
+        }
+
+        function draw() {
+            const k1 = parseFloat(document.getElementById('k1Slider').value);
+            const k2 = parseFloat(document.getElementById('k2Slider').value);
+            
+            ctx.clearRect(0, 0, W, H);
+            
+            // 畫坐標軸
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(margin, margin); ctx.lineTo(margin, H - margin);
+            ctx.moveTo(margin, H - margin); ctx.lineTo(W - margin, H - margin); ctx.stroke();
+            ctx.fillStyle = '#333'; ctx.font = '14px sans-serif';
+            ctx.fillText("波數 k", W - margin, H - margin + 20);
+            ctx.fillText("能量 ω", margin - 40, margin);
+
+            // 畫色散曲線
+            ctx.strokeStyle = '#2ecc71'; ctx.lineWidth = 3;
+            ctx.beginPath();
+            for(let k = 0; k <= kMax; k += 0.05) {
+                if(k===0) ctx.moveTo(getX(k), getY(omega(k)));
+                else ctx.lineTo(getX(k), getY(omega(k)));
+            }
+            ctx.stroke();
+
+            // 計算點
+            const w1 = omega(k1), w2 = omega(k2);
+            const k3 = k1 + k2, w_sum = w1 + w2, w3_legal = omega(k3);
+
+            // 畫向量 1 (原點到 k1)
+            drawArrow(getX(0), getY(0), getX(k1), getY(w1), '#3498db');
+            ctx.fillText("ω1", getX(k1/2), getY(w1/2)-10);
+
+            // 畫向量 2 (從 k1 接續到 k1+k2)
+            drawArrow(getX(k1), getY(w1), getX(k3), getY(w_sum), '#9b59b6');
+            ctx.fillText("ω2", getX(k1 + k2/2), getY(w1 + w2/2)-10);
+
+            // 標示合法曲線上的 k3 位置
+            ctx.fillStyle = '#2ecc71';
+            ctx.beginPath(); ctx.arc(getX(k3), getY(w3_legal), 5, 0, 2*Math.PI); ctx.fill();
+
+            // 標示實際合成的越界點
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath(); ctx.arc(getX(k3), getY(w_sum), 6, 0, 2*Math.PI); ctx.fill();
+
+            // 畫出能量誤差紅線
+            ctx.setLineDash([5, 5]); ctx.strokeStyle = '#e74c3c'; ctx.beginPath();
+            ctx.moveTo(getX(k3), getY(w_sum)); ctx.lineTo(getX(k3), getY(w3_legal)); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 更新數值面板
+            document.getElementById('w1Val').innerText = w1.toFixed(3);
+            document.getElementById('w2Val').innerText = w2.toFixed(3);
+            document.getElementById('wSumVal').innerText = w_sum.toFixed(3);
+            document.getElementById('w3Val').innerText = w3_legal.toFixed(3);
+            document.getElementById('deltaW').innerText = (w_sum - w3_legal).toFixed(3);
+        }
+
+        document.getElementById('k1Slider').addEventListener('input', (e) => { document.getElementById('k1Val').innerText = e.target.value; draw(); });
+        document.getElementById('k2Slider').addEventListener('input', (e) => { document.getElementById('k2Val').innerText = e.target.value; draw(); });
+        draw();
+    </script>
+</body>
+</html>

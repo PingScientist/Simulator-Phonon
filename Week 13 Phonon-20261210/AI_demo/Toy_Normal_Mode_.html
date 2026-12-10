@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coupled Oscillators (Simple)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+      margin: 0;
+    }
+    h2 { margin: 0 0 8px 0; font-weight: 600; }
+    p { margin: 0 0 16px 0; color: #64748b; font-size: 14px; }
+    canvas {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas:active { cursor: grabbing; }
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #f1f5f9; }
+    button.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>耦合振子模擬</h2>
+  <p>用滑鼠拖曳任一顆球並放開，觀察能量傳遞差異</p>
+
+  <canvas id="sim" width="760" height="320"></canvas>
+
+  <div class="controls">
+    <button id="btnDebye" class="active">Debye (耦合)</button>
+    <button id="btnEinstein">Einstein (獨立)</button>
+    <button id="btnPause">暫停</button>
+    <button id="btnReset">重置</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('sim');
+    const ctx = canvas.getContext('2d');
+
+    const N = 12;              // 粒子數
+    const padX = 50;           // 左右牆面邊距
+    const midY = canvas.height / 2;
+    const dx = (canvas.width - 2 * padX) / (N + 1);
+    const radius = 12;
+
+    let mode = 'debye';        // 'debye' 或 'einstein'
+    let paused = false;
+    let dragIdx = -1;
+
+    const kCoupled = 18.0;     // 鄰居耦合彈簧係數
+    const kOnsite = 18.0;      // 獨立振子彈簧係數
+
+    const y = new Float64Array(N);
+    const v = new Float64Array(N);
+    const a = new Float64Array(N);
+
+    function getX(i) {
+      return padX + (i + 1) * dx;
+    }
+
+    function computeAccel() {
+      for (let i = 0; i < N; i++) {
+        if (i === dragIdx) {
+          a[i] = 0;
+          continue;
+        }
+        if (mode === 'debye') {
+          const yL = (i === 0) ? 0 : y[i - 1];
+          const yR = (i === N - 1) ? 0 : y[i + 1];
+          a[i] = kCoupled * (yL + yR - 2 * y[i]);
+        } else {
+          a[i] = -kOnsite * y[i];
+        }
+      }
+    }
+
+    // Velocity Verlet 積分（保持能量守恆）
+    function step(dt) {
+      for (let i = 0; i < N; i++) {
+        if (i === dragIdx) continue;
+        v[i] += 0.5 * a[i] * dt;
+        y[i] += v[i] * dt;
+      }
+      computeAccel();
+      for (let i = 0; i < N; i++) {
+        if (i === dragIdx) continue;
+        v[i] += 0.5 * a[i] * dt;
+      }
+    }
+
+    function drawSpring(x1, y1, x2, y2, coils = 6, amp = 5) {
+      const vx = x2 - x1, vy = y2 - y1;
+      const len = Math.hypot(vx, vy);
+      if (len < 1e-3) return;
+      const ux = vx / len, uy = vy / len;
+      const px = -uy, py = ux;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      for (let s = 1; s < coils * 2; s++) {
+        const t = s / (coils * 2);
+        const side = (s % 2 === 0 ? -1 : 1) * amp;
+        ctx.lineTo(x1 + vx * t + px * side, y1 + vy * t + py * side);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 平衡基準線
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(padX, midY);
+      ctx.lineTo(canvas.width - padX, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 繪製彈簧
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.8;
+      if (mode === 'debye') {
+        // 左右固定端點
+        drawSpring(padX, midY, getX(0), midY + y[0]);
+        for (let i = 0; i < N - 1; i++) {
+          drawSpring(getX(i), midY + y[i], getX(i + 1), midY + y[i + 1]);
+        }
+        drawSpring(getX(N - 1), midY + y[N - 1], canvas.width - padX, midY);
+
+        // 左右牆壁小圓點
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(padX, midY, 4, 0, Math.PI * 2);
+        ctx.arc(canvas.width - padX, midY, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 每顆球各自連回平衡線
+        for (let i = 0; i < N; i++) {
+          const xi = getX(i);
+          drawSpring(xi, midY, xi, midY + y[i], 5, 4);
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath();
+          ctx.arc(xi, midY, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 繪製原子球
+      for (let i = 0; i < N; i++) {
+        const xi = getX(i);
+        const yi = midY + y[i];
+        ctx.fillStyle = (i === dragIdx) ? '#ef4444' : '#2563eb';
+        ctx.beginPath();
+        ctx.arc(xi, yi, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    function pluckDefault() {
+      y.fill(0);
+      v.fill(0);
+      y[2] = -80; // 初始撥動第 3 顆球
+      computeAccel();
+    }
+
+    function loop() {
+      if (!paused) {
+        const substeps = 5;
+        const dt = 0.016 / substeps;
+        for (let s = 0; s < substeps; s++) step(dt);
+      }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // 滑鼠 / 觸控互動
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function onDown(e) {
+      const p = getPointerPos(e);
+      for (let i = 0; i < N; i++) {
+        if (Math.hypot(p.x - getX(i), p.y - (midY + y[i])) < radius + 10) {
+          dragIdx = i;
+          v[i] = 0;
+          break;
+        }
+      }
+    }
+
+    function onMove(e) {
+      if (dragIdx === -1) return;
+      const p = getPointerPos(e);
+      const maxAmp = midY - radius - 10;
+      y[dragIdx] = Math.max(-maxAmp, Math.min(maxAmp, p.y - midY));
+      v[dragIdx] = 0;
+      computeAccel();
+    }
+
+    function onUp() {
+      dragIdx = -1;
+      computeAccel();
+    }
+
+    canvas.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    canvas.addEventListener('touchstart', onDown, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onUp);
+
+    // 按鈕事件
+    const btnDebye = document.getElementById('btnDebye');
+    const btnEinstein = document.getElementById('btnEinstein');
+    const btnPause = document.getElementById('btnPause');
+    const btnReset = document.getElementById('btnReset');
+
+    btnDebye.onclick = () => {
+      mode = 'debye';
+      btnDebye.classList.add('active');
+      btnEinstein.classList.remove('active');
+      pluckDefault();
+    };
+
+    btnEinstein.onclick = () => {
+      mode = 'einstein';
+      btnEinstein.classList.add('active');
+      btnDebye.classList.remove('active');
+      pluckDefault();
+    };
+
+    btnPause.onclick = () => {
+      paused = !paused;
+      btnPause.textContent = paused ? '繼續' : '暫停';
+    };
+
+    btnReset.onclick = () => {
+      y.fill(0);
+      v.fill(0);
+      computeAccel();
+    };
+
+    // 啟動
+    pluckDefault();
+    loop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>FPUT-α 模型：原子鏈演化與能量回歸模擬</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #f0f0f0;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 { font-size: 1.5rem; color: #4db8ff; margin-bottom: 5px; }
+        p { font-size: 0.95rem; color: #aaaaaa; max-width: 900px; margin: 0 auto 15px auto; line-height: 1.5; }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        canvas {
+            background-color: #2b2b2b;
+            border: 1px solid #444;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 1rem;
+            color: #fff;
+            background-color: #007acc;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #005f9e; }
+        .legend {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            margin-top: -10px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .color-box { width: 12px; height: 12px; border-radius: 2px; }
+    </style>
+<!-- 配置 MathJax 允許使用單一 $ 符號作為行內公式的標記 -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']]
+    }
+  };
+</script>
+<!-- 引入 MathJax 核心套件 -->
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+    <h1>FPUT-α 模型即時數值模擬 ($N=32, \alpha=0.25$)</h1>
+    <p>
+        此模擬展示大一普物中「波的疊加原理」在非線性系統中的失效與奇妙現象。上方圖表顯示波數 k=1~4 模態的能量轉移；下方顯示 1D 原子鏈的實際駐波演化。請觀察：初始完美的平滑波形，隨著能量流失至高頻模態 (k=2,3,4) 會出現細小碎波，但經歷一段漫長時間後，波形與能量竟會奇蹟似地「回歸」到初始狀態！
+    </p>
+
+<div class="controls">
+    <button onclick="startSimulation()">開始 / 繼續</button>
+    <button onclick="pauseSimulation()">暫停</button>
+    <button onclick="resetSimulation()">重置</button>
+    
+    <!-- 新增速度控制拉桿 -->
+    <div style="margin-left: 20px; display: flex; align-items: center; gap: 10px;">
+        <label for="speedSlider">播放速度：</label>
+        <input type="range" id="speedSlider" min="10" max="400" value="150" step="10">
+        <span id="speedValue">150</span>
+    </div>
+</div>
+
+    <div class="container">
+        <div class="legend">
+            <div class="legend-item"><div class="color-box" style="background:#4db8ff;"></div> Mode k=1 (初始能量)</div>
+            <div class="legend-item"><div class="color-box" style="background:#ff9f43;"></div> Mode k=2</div>
+            <div class="legend-item"><div class="color-box" style="background:#20bf6b;"></div> Mode k=3</div>
+            <div class="legend-item"><div class="color-box" style="background:#eb3b5a;"></div> Mode k=4</div>
+        </div>
+        
+        <!-- 能量演化圖 -->
+        <canvas id="energyCanvas" width="900" height="250"></canvas>
+        
+        <!-- 原子鏈實際演化圖 -->
+        <canvas id="chainCanvas" width="900" height="200"></canvas>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 物理系統參數設定
+        // ==========================================
+        const N = 32;
+        const alpha = 0.25;
+        const dt = 0.04;              // 積分時間步長
+        // 找到這行，把 const 改成 let
+	let stepsPerFrame = 150;  
+
+	// 在變數定義區的下方，加入這段綁定拉桿的事件監聽器
+	document.getElementById('speedSlider').addEventListener('input', function(e) {
+	    stepsPerFrame = parseInt(e.target.value);
+	    document.getElementById('speedValue').innerText = stepsPerFrame;
+	});
+        const totalSimTime = 8000;    // X軸總顯示時間
+        
+        // 陣列大小為 N+2，索引 0 與 N+1 為固定邊界 (皆為 0)
+        let q = new Float64Array(N + 2);
+        let v = new Float64Array(N + 2);
+        let forces = new Float64Array(N + 2);
+        
+        let time = 0;
+        let isRunning = false;
+        let animationId;
+        
+        // 歷史資料儲存 (為了畫圖)
+        let energyHistory = [];
+        let maxEnergy = 0;
+        const colors = ['#4db8ff', '#ff9f43', '#20bf6b', '#eb3b5a'];
+
+        // 預先計算本徵頻率 omega_k
+        const omega = new Float64Array(5);
+        for(let k=1; k<=4; k++) {
+            omega[k] = 2.0 * Math.sin(k * Math.PI / (2 * (N + 1)));
+        }
+
+        // ==========================================
+        // 2. 初始化與重置
+        // ==========================================
+        function initSystem() {
+            q.fill(0);
+            v.fill(0);
+            forces.fill(0);
+            energyHistory = [];
+            time = 0;
+            
+            // 給定初始條件：激發 k=1 的駐波模態
+            const A = 2; 
+            for(let i=1; i<=N; i++) {
+                q[i] = A * Math.sin(Math.PI * i / (N + 1));
+            }
+            
+            computeForces();
+            maxEnergy = calculateEnergies()[0]; // 紀錄初始總能量供 Y 軸縮放
+        }
+
+        // ==========================================
+        // 3. 核心物理引擎 (Velocity Verlet)
+        // ==========================================
+        function computeForces() {
+            for(let i=1; i<=N; i++) {
+                let dq_R = q[i+1] - q[i];
+                let dq_L = q[i] - q[i-1];
+                // F = -k*x + alpha*x^2
+                forces[i] = (dq_R - dq_L) + alpha * (dq_R*dq_R - dq_L*dq_L);
+            }
+        }
+
+        function integrateStep() {
+            // v(t + dt/2) & q(t + dt)
+            for(let i=1; i<=N; i++) {
+                v[i] += 0.5 * forces[i] * dt;
+                q[i] += v[i] * dt;
+            }
+            
+            // 重新計算力量 a(t + dt)
+            computeForces();
+            
+            // v(t + dt)
+            for(let i=1; i<=N; i++) {
+                v[i] += 0.5 * forces[i] * dt;
+            }
+            time += dt;
+        }
+
+        // 計算前 4 個簡正模態的能量
+        function calculateEnergies() {
+            let energies = [0, 0, 0, 0];
+            let norm = Math.sqrt(2 / (N + 1));
+            
+            for(let k=1; k<=4; k++) {
+                let Q_k = 0;
+                let P_k = 0;
+                for(let i=1; i<=N; i++) {
+                    let sinFactor = Math.sin(i * k * Math.PI / (N + 1));
+                    Q_k += q[i] * sinFactor;
+                    P_k += v[i] * sinFactor;
+                }
+                Q_k *= norm;
+                P_k *= norm;
+                energies[k-1] = 0.5 * (P_k * P_k + omega[k] * omega[k] * Q_k * Q_k);
+            }
+            return energies;
+        }
+
+        // ==========================================
+        // 4. 繪圖渲染函數
+        // ==========================================
+        const ctxE = document.getElementById('energyCanvas').getContext('2d');
+        const ctxC = document.getElementById('chainCanvas').getContext('2d');
+        const wE = ctxE.canvas.width; const hE = ctxE.canvas.height;
+        const wC = ctxC.canvas.width; const hC = ctxC.canvas.height;
+
+        function render() {
+            // -- 繪製能量演化圖 --
+            ctxE.clearRect(0, 0, wE, hE);
+            ctxE.lineWidth = 2;
+            
+            // 畫格線
+            ctxE.strokeStyle = '#444';
+            ctxE.beginPath();
+            ctxE.moveTo(0, hE - 10); ctxE.lineTo(wE, hE - 10);
+            ctxE.stroke();
+            
+            for(let k=0; k<4; k++) {
+                ctxE.strokeStyle = colors[k];
+                ctxE.beginPath();
+                for(let i=0; i<energyHistory.length; i++) {
+                    let record = energyHistory[i];
+                    let x = (record.t / totalSimTime) * wE;
+                    let y = hE - 10 - (record.e[k] / maxEnergy) * (hE - 30);
+                    if(i === 0) ctxE.moveTo(x, y);
+                    else ctxE.lineTo(x, y);
+                }
+                ctxE.stroke();
+            }
+
+            // -- 繪製 1D 原子鏈 --
+            ctxC.clearRect(0, 0, wC, hC);
+            
+            // 畫中心平衡虛線
+            ctxC.strokeStyle = '#444';
+            ctxC.setLineDash([5, 5]);
+            ctxC.beginPath();
+            ctxC.moveTo(0, hC/2); ctxC.lineTo(wC, hC/2);
+            ctxC.stroke();
+            ctxC.setLineDash([]);
+            
+            const spacing = wC / (N + 1);
+            const scaleY = 30; // 振幅放大係數
+
+            // 畫彈簧連線
+            ctxC.strokeStyle = '#888';
+            ctxC.lineWidth = 1.5;
+            ctxC.beginPath();
+            for(let i=0; i<=N+1; i++) {
+                let px = i * spacing;
+                let py = hC/2 - q[i] * scaleY;
+                if(i===0) ctxC.moveTo(px, py);
+                else ctxC.lineTo(px, py);
+            }
+            ctxC.stroke();
+
+            // 畫原子 (節點)
+            ctxC.fillStyle = '#4db8ff';
+            for(let i=1; i<=N; i++) {
+                let px = i * spacing;
+                let py = hC/2 - q[i] * scaleY;
+                ctxC.beginPath();
+                ctxC.arc(px, py, 4, 0, Math.PI * 2);
+                ctxC.fill();
+            }
+        }
+
+        // ==========================================
+        // 5. 動畫迴圈控制
+        // ==========================================
+        function loop() {
+            if(!isRunning) return;
+            
+            // 執行多個積分步以推進時間
+            for(let step=0; step<stepsPerFrame; step++) {
+                integrateStep();
+            }
+            
+            // 取樣紀錄能量
+            if (time <= totalSimTime * 1.5) { // 預防長時間跑爆記憶體
+                energyHistory.push({ t: time, e: calculateEnergies() });
+            }
+            
+            render();
+            
+            // 如果超過預設最大時間，停止以便觀察結果
+            if(time > totalSimTime) {
+                isRunning = false;
+                ctxE.fillStyle = 'rgba(255,255,255,0.8)';
+                ctxE.font = '16px Arial';
+                ctxE.fillText("到達設定時間，一次完整的能量回歸已完成。", wE/2 - 150, 30);
+            } else {
+                animationId = requestAnimationFrame(loop);
+            }
+        }
+
+        function startSimulation() {
+            if(!isRunning) {
+                isRunning = true;
+                loop();
+            }
+        }
+
+        function pauseSimulation() {
+            isRunning = false;
+            cancelAnimationFrame(animationId);
+        }
+
+        function resetSimulation() {
+            pauseSimulation();
+            initSystem();
+            render();
+        }
+
+        // 初始載入
+        initSystem();
+        render();
+
+    </script>
+</body>
+</html>

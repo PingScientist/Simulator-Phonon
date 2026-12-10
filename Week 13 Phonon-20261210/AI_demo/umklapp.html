@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>混疊效應與 U-process/N-process 視覺化</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+      text-align: center;
+    }
+    h2 { color: #64b5f6; margin-bottom: 5px; font-size: 26px; }
+    p { color: #9e9e9e; margin-bottom: 20px; font-size: 15px; }
+    
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    canvas {
+      background-color: #1a1a1a;
+      border: 2px solid #333;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      max-width: 100%;
+    }
+
+    .controls {
+      width: 800px;
+      max-width: 90%;
+      padding: 20px;
+      background-color: #1e1e1e;
+      border-radius: 12px;
+      border: 1px solid #444;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .slider-group label {
+      font-weight: bold;
+      color: #ffca28;
+      width: 250px;
+      text-align: left;
+    }
+
+    input[type=range] {
+      flex-grow: 1;
+      cursor: pointer;
+    }
+
+    .status-panel {
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .n-process { background-color: rgba(76, 175, 80, 0.2); border-left: 6px solid #4caf50; color: #4caf50; }
+    .u-process { background-color: rgba(244, 67, 54, 0.2); border-left: 6px solid #f44336; color: #f44336; }
+
+    .explanation {
+      margin-top: 20px;
+      color: #bbb;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+      line-height: 1.6;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #333;
+    }
+    .explanation span { font-weight: bold; color: #fff; }
+    .color-box { display: inline-block; width: 12px; height: 12px; margin-right: 5px; }
+  </style>
+</head>
+<body>
+
+  <h2>1D 晶格的混疊效應 (Aliasing) 與 U-process</h2>
+  <p>調整兩顆相撞聲子的波數 k₁ 與 k₂，觀察合成波是否會超出第一布里淵區</p>
+
+  <div class="dashboard">
+    <div class="controls">
+      <div class="slider-group">
+        <label>入射聲子 1 波數 (k₁) : <span id="k1Val">0.30</span> π/a</label>
+        <input type="range" id="k1Slider" min="0" max="1" step="0.02" value="0.30">
+      </div>
+      <div class="slider-group">
+        <label>入射聲子 2 波數 (k₂) : <span id="k2Val">0.40</span> π/a</label>
+        <input type="range" id="k2Slider" min="0" max="1" step="0.02" value="0.40">
+      </div>
+      
+      <div id="statusPanel" class="status-panel n-process">
+        目前的散射類型：計算中...
+      </div>
+    </div>
+
+    <!-- 動量空間畫布 -->
+    <canvas id="bzCanvas" width="800" height="150"></canvas>
+    
+    <!-- 實空間畫布 -->
+    <canvas id="realCanvas" width="800" height="250"></canvas>
+  </div>
+
+  <div class="explanation">
+    <h3>畫布圖例與物理意義：</h3>
+    <ul>
+      <li><span class="color-box" style="background-color: #ff5252;"></span><span>理論疊加波 (紅色虛線)：</span>這是在連續空間中，嚴格遵守 k₁ + k₂ 的理論高頻波。</li>
+      <li><span class="color-box" style="background-color: #00e5ff;"></span><span>實際觀測波 k₃ (青色實線)：</span>這是離散原子（藍點）「感受」並實際呈現的波。如果 k₁ + k₂ 超出第一布里淵區 (FBZ)，晶格會提供倒晶格向量 G = -2π/a。</li>
+      <li><span>混疊效應的視覺證明：</span>你可以看到，無論是紅色虛線還是青色實線，它們都<b>完美穿過每一顆原子的中心</b>。原子根本無法區分這兩個波！這就是為什麼波長過短的波，會自動被晶格折疊成反向移動的長波。</li>
+      <li><span>宏觀影響：</span>當觸發 U 過程時（狀態欄變紅），原本兩個向右移動的聲子，合成後在晶格上呈現的卻是一道<b>向左移動</b>的波 (青色實線)。這就是熱阻力 (Thermal Resistance) 產生的核心原因。</li>
+    </ul>
+  </div>
+
+  <script>
+    const bzCanvas = document.getElementById('bzCanvas');
+    const bzCtx = bzCanvas.getContext('2d');
+    const realCanvas = document.getElementById('realCanvas');
+    const realCtx = realCanvas.getContext('2d');
+    
+    const k1Slider = document.getElementById('k1Slider');
+    const k2Slider = document.getElementById('k2Slider');
+    const k1Val = document.getElementById('k1Val');
+    const k2Val = document.getElementById('k2Val');
+    const statusPanel = document.getElementById('statusPanel');
+
+    let time = 0;
+    // a 設為數學上的 1，畫布上的 40 像素
+    const a_pixel = 45; 
+    
+    function drawBZ(u1, u2, u_sum, u_aliased, isUProcess) {
+      bzCtx.clearRect(0, 0, bzCanvas.width, bzCanvas.height);
+      const centerY = 75; // 稍微往下移，留出空間
+      const centerX = bzCanvas.width / 2;
+      const scale = 300; // pi/a 的像素長度
+
+      // 畫 FBZ 範圍底色
+      bzCtx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      bzCtx.fillRect(centerX - scale, centerY - 40, scale * 2, 80);
+
+      // 畫座標軸
+      bzCtx.beginPath();
+      bzCtx.moveTo(50, centerY);
+      bzCtx.lineTo(bzCanvas.width - 50, centerY);
+      bzCtx.strokeStyle = '#666';
+      bzCtx.lineWidth = 2;
+      bzCtx.stroke();
+
+      // 畫邊界線 (-pi/a, 0, pi/a)
+      bzCtx.fillStyle = '#aaa';
+      bzCtx.font = '14px Arial';
+      bzCtx.textAlign = 'center';
+      
+      bzCtx.beginPath(); bzCtx.moveTo(centerX, centerY - 10); bzCtx.lineTo(centerX, centerY + 10); bzCtx.stroke();
+      bzCtx.fillText("0", centerX, centerY + 25);
+      
+      bzCtx.beginPath(); bzCtx.moveTo(centerX - scale, centerY - 20); bzCtx.lineTo(centerX - scale, centerY + 20); bzCtx.strokeStyle = '#fff'; bzCtx.stroke();
+      bzCtx.fillText("-π/a", centerX - scale, centerY + 35);
+      
+      bzCtx.beginPath(); bzCtx.moveTo(centerX + scale, centerY - 20); bzCtx.lineTo(centerX + scale, centerY + 20); bzCtx.stroke();
+      bzCtx.fillText("+π/a", centerX + scale, centerY + 35);
+
+      // 輔助函數：畫箭頭
+      function drawArrow(xStart, xEnd, y, color, label) {
+        bzCtx.beginPath();
+        bzCtx.moveTo(xStart, y);
+        bzCtx.lineTo(xEnd, y);
+        // 箭頭
+        let dir = xEnd > xStart ? 1 : -1;
+        bzCtx.lineTo(xEnd - dir*8, y - 4);
+        bzCtx.moveTo(xEnd, y);
+        bzCtx.lineTo(xEnd - dir*8, y + 4);
+        bzCtx.strokeStyle = color;
+        bzCtx.lineWidth = 3;
+        bzCtx.stroke();
+        bzCtx.fillStyle = color;
+        bzCtx.fillText(label, (xStart + xEnd)/2, y - 8);
+      }
+
+      // 畫 k1, k2
+      let endK1 = centerX + u1 * scale;
+      drawArrow(centerX, endK1, centerY - 15, '#ffb300', 'k₁');
+      
+      let endK2 = endK1 + u2 * scale;
+      drawArrow(endK1, endK2, centerY - 15, '#ab47bc', 'k₂');
+
+      // 獨立畫出 k1+k2 (理論值) -> 永遠是紅色
+      let endSum = centerX + u_sum * scale;
+      drawArrow(centerX, endSum, centerY + 15, '#ff5252', isUProcess ? 'k₁ + k₂' : 'k₁ + k₂ (= k₃)');
+
+      // 畫實際的 k3 (折疊後的結果) -> 永遠是青色
+      let endAliased = centerX + u_aliased * scale;
+      if (isUProcess) {
+          // 如果發生 U 過程，k3 獨立畫在更下方，並顯示折疊線
+          drawArrow(centerX, endAliased, centerY + 35, '#00e5ff', 'k₃');
+          
+          bzCtx.beginPath();
+          bzCtx.moveTo(endSum, centerY + 15);
+          bzCtx.lineTo(endSum, centerY - 45);
+          bzCtx.lineTo(endAliased, centerY - 45);
+          bzCtx.lineTo(endAliased, centerY + 35);
+          bzCtx.setLineDash([5, 5]);
+          bzCtx.strokeStyle = '#fff';
+          bzCtx.lineWidth = 1.5;
+          bzCtx.stroke();
+          bzCtx.setLineDash([]);
+          bzCtx.fillStyle = '#fff';
+          bzCtx.fillText("減去倒晶格向量 G = 2π/a", centerX, centerY - 55);
+      } else {
+          // 如果是 N 過程，青色 k3 畫在稍微下方，與紅色 k1+k2 平行展示重疊概念
+          drawArrow(centerX, endAliased, centerY + 30, '#00e5ff', 'k₃ (重疊)');
+      }
+    }
+
+    function drawRealSpace(u_sum, u_aliased, isUProcess) {
+      realCtx.clearRect(0, 0, realCanvas.width, realCanvas.height);
+      
+      const numAtoms = Math.floor(realCanvas.width / a_pixel) + 2;
+      const omega = 1.0; // 統一時間震盪頻率
+      const amp = 70;
+      const centerY = realCanvas.height / 2;
+
+      // 1. 畫理論的高頻連續波 (紅色虛線) -> 對應動量空間的紅色 k1+k2
+      realCtx.beginPath();
+      for(let px = 0; px <= realCanvas.width; px++) {
+        let x_math = px / a_pixel;
+        let y = amp * Math.cos(u_sum * Math.PI * x_math - omega * time);
+        if (px === 0) realCtx.moveTo(px, centerY - y);
+        else realCtx.lineTo(px, centerY - y);
+      }
+      realCtx.strokeStyle = 'rgba(255, 82, 82, 0.6)';
+      realCtx.lineWidth = 2;
+      realCtx.setLineDash([8, 6]);
+      realCtx.stroke();
+      realCtx.setLineDash([]);
+
+      // 2. 畫實際被晶格觀測到的低頻連續波 (青色實線) -> 對應動量空間的青色 k3
+      realCtx.beginPath();
+      for(let px = 0; px <= realCanvas.width; px++) {
+        let x_math = px / a_pixel;
+        let y = amp * Math.cos(u_aliased * Math.PI * x_math - omega * time);
+        if (px === 0) realCtx.moveTo(px, centerY - y);
+        else realCtx.lineTo(px, centerY - y);
+      }
+      realCtx.strokeStyle = '#00e5ff';
+      realCtx.lineWidth = 3;
+      realCtx.stroke();
+
+      // 3. 畫離散的晶格原子
+      for(let n = 0; n < numAtoms; n++) {
+        let px = n * a_pixel;
+        let y = amp * Math.cos(u_aliased * Math.PI * n - omega * time);
+        
+        if (n > 0) {
+            let prevPx = (n-1) * a_pixel;
+            let prevY = amp * Math.cos(u_aliased * Math.PI * (n-1) - omega * time);
+            realCtx.beginPath();
+            realCtx.moveTo(prevPx, centerY - prevY);
+            realCtx.lineTo(px, centerY - y);
+            realCtx.strokeStyle = '#666';
+            realCtx.lineWidth = 2;
+            realCtx.stroke();
+        }
+
+        realCtx.beginPath();
+        realCtx.arc(px, centerY - y, 7, 0, Math.PI * 2);
+        realCtx.fillStyle = '#90caf9';
+        realCtx.fill();
+        realCtx.strokeStyle = '#0d47a1';
+        realCtx.lineWidth = 1;
+        realCtx.stroke();
+      }
+    }
+
+    function loop() {
+      let u1 = parseFloat(k1Slider.value);
+      let u2 = parseFloat(k2Slider.value);
+      k1Val.innerText = u1.toFixed(2);
+      k2Val.innerText = u2.toFixed(2);
+
+      let u_sum = u1 + u2;
+      let u_aliased = u_sum;
+      let isUProcess = false;
+
+      if (u_sum > 1.0) {
+        isUProcess = true;
+        u_aliased = u_sum - 2.0; 
+      }
+
+      if (isUProcess) {
+        statusPanel.className = 'status-panel u-process';
+        statusPanel.innerHTML = `💥 U-process (倒逆過程)：k₁ + k₂ = ${u_sum.toFixed(2)}π/a ＞ 1.0<br><span style="font-size:16px;">波長過短產生混疊，動量被晶格反彈。實際觀測的波 (k₃) 向左傳遞！</span>`;
+      } else {
+        statusPanel.className = 'status-panel n-process';
+        statusPanel.innerHTML = `✅ N-process (正常過程)：k₁ + k₂ = ${u_sum.toFixed(2)}π/a ≤ 1.0<br><span style="font-size:16px;">落在布里淵區內。理論與實際相符，波維持向右傳遞。</span>`;
+      }
+
+      drawBZ(u1, u2, u_sum, u_aliased, isUProcess);
+      drawRealSpace(u_sum, u_aliased, isUProcess);
+
+      time += 0.035;
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
