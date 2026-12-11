@@ -1,42 +1,70 @@
-# 聲子散射實驗室｜一維晶格的雜質散射
+# 聲子散射實驗室｜Phonon Scattering Lab
 
-熱統計物理一 Bonus 5 §2.1。讓同一個高斯波包通過無雜質、重雜質與輕雜質的晶格，量測反射、透射、散射相位與群延遲，再與解析解比較。
+**重、輕雜質為什麼能反射同樣多的能量，卻讓波包的相位和到達時間不同？**
 
-**[瀏覽模擬器原始檔](index.html)** · **[下載單檔 HTML](https://raw.githubusercontent.com/PingScientist/Simulator-Phonon/main/index.html)**
+這是熱統計物理一 Bonus 5 §2.1 的一維晶格模擬。從左側發射同一個高斯波包，同步觀察無雜質、重雜質與輕雜質三條原子鏈。波包分離後，直接把**數值量測的反射率、透射率、相位與群延遲**和單一質量雜質的解析解對照。
 
-將 `index.html` 存到電腦後直接用瀏覽器開啟。介面、數值核心、圖表與 MathML 公式都在同一個檔案內，可首次離線使用。
+**[線上操作](https://pingscientist.github.io/Simulator-Phonon/)** · **[下載單檔 HTML](https://github.com/PingScientist/Simulator-Phonon/raw/refs/heads/main/index.html)** · **[助教題目 §2.1](Week%2013%20Phonon-20261210/ThermoPhysics_TA_Bonus5.pdf)**
 
-## 快速開始
+下載後用瀏覽器開啟 `index.html`，首次開檔即可離線操作。若瀏覽器顯示 HTML 原始文字，請將檔案另存為 `index.html`。模擬、圖表與公式皆內嵌在同一個檔案。
 
-1. 保留中心波數 `k₀a = 1.80` 和質量差幅度 `δ = 0.60`。三組在中央的質量分別為 `1.00M`、`1.60M`、`0.40M`。
-2. 按「播放」或「單步」觀察波包接近雜質，再按「跑到波包分離」完成探針取樣。
-3. 在「量測與解析對照」讀取反射率、透射率、相位與群延遲。表格上列為實測，下列為解析預測。
-4. 在探針圖切換「反射」與「透射」，再用「放大」比較載波相位。切換「包絡」可觀察波包的抵達時間。
-5. 執行「掃描質量差」比較重、輕雜質的反射率。執行「檢查長波極限」可切換頻率圖與質量差圖。掃描完成後按「匯出 CSV」保存數值、解析值和誤差。
+![波包分離後的三條晶格。無雜質組只有向右的透射波包，重、輕雜質組皆可見向左的反射波包與向右的透射波包。](docs/preview.webp)
 
-| 預設組別 | 反射率 | 透射率 | 反射相位 | 透射相位 |
-|---|---:|---:|---:|---:|
-| 無雜質 | 0.00% | 100.00% | — | 0.000 rad |
-| 重雜質 | 36.43% | 63.57% | +2.218 rad | +0.647 rad |
-| 輕雜質 | 36.43% | 63.57% | −2.218 rad | −0.647 rad |
+*預設條件完成取樣時的畫面。三組共用時間、格點座標與位移尺度，中央虛線標出質量改變的位置。*
 
-重、輕雜質的透射群延遲分別約為 +0.795 和 −0.795 個時間單位。預設值、收斂檢查和兩項長波擬合記在[驗證紀錄](docs/verification.md)。
+## 三分鐘重現
 
-## 文件與測試
+1. **先固定入射條件。** 保留中心波數 `k₀a = 1.80`、質量差幅度 `δ = 0.60`。三組只有中央質量不同，依序是 `1.00M`、`1.60M`、`0.40M`。
+2. **觀察波包通過雜質。** 按「播放」看入射、散射與分離，也可用「單步」追蹤。按「跑到波包分離」直接完成取樣。
+3. **把能量和相位一起看。** 量測表每格上列是實測、下列是解析預測。在探針圖選「反射」和「放大」，比較兩組波峰的位置。切到「透射」與「包絡」，可對照波包抵達探針的時間。
 
-- [物理模型與量測方法](docs/physics-model.md) 說明色散、離散能量、探針基準與解析解。
-- [驗證紀錄與重現步驟](docs/verification.md) 說明數值測試、離線測試與 CSV 欄位。
-- [助教題目 Bonus 5，§2.1](Week%2013%20Phonon-20261210/ThermoPhysics_TA_Bonus5.pdf) 第 3–4 頁列出題目，第 6 頁提供物理提示。
+## 預設條件的實測結果
 
-數值測試直接執行 `index.html` 裡的物理核心，只需要 Node.js。瀏覽器測試使用 Playwright 的 Chromium，詳細安裝與執行方式見驗證紀錄。
+| 中央質量 | 反射率 $R$ | 透射率 $T$ | 反射相位 (rad) | 透射相位 (rad) | 透射群延遲 ($t_0$) |
+|---|---:|---:|---:|---:|---:|
+| 無雜質 $1.00M$ | 0.00% | 100.00% | — | 0.000 | 0.000 |
+| 重雜質 $1.60M$ | 36.43% | 63.57% | +2.218 | +0.647 | +0.795 |
+| 輕雜質 $0.40M$ | 36.43% | 63.57% | −2.218 | −0.647 | −0.795 |
+
+群延遲以無雜質組到達同一右探針的時間為基準。反射相位以入射訊號為基準，已校正探針和雜質之間的往返傳播相位。無雜質組沒有可量測的反射相位。
+
+![左探針的反射位移放大圖。重、輕雜質的反射波形具有相近振幅，但波峰出現在不同時間。](docs/reflected-phase.webp)
+
+## 換條件再驗證
+
+| 操作 | 固定條件與量測問題 |
+|---|---|
+| **掃描質量差** | 固定目前的波包，從 $\delta=0$ 掃到 $0.90$，共七點。比較同一張圖上重、輕雜質的反射率，檢查 $R(\eta)=R(-\eta)$，其中 $\eta=\Delta M/M$。 |
+| **檢查長波極限 → 依頻率** | 固定 $\delta=0.60$，掃四個低頻條件。實測 $\log R$ 對 $\log\omega_0$ 的斜率為 **2.001**。 |
+| **檢查長波極限 → 依質量差** | 固定 $k_0a=0.24$，掃五個質量差條件。實測 $\log R$ 對 $\log\delta$ 的斜率為 **1.994**。 |
+
+每次掃描結束後按 **匯出 CSV**，可取得三組數值、解析基準、相位、群延遲與能量檢查。切換至另一次掃描前，先匯出要保留的那一組結果。 [欄位說明與重現步驟](docs/verification.md#csv-內容)
+
+## 物理模型與解析基準
+
+數值部分用 **velocity Verlet** 積分最近鄰耦合的單原子諧振鏈。有限鏈的兩端固定，波包分離後、端點回波到達前，分別加總兩側的動能與彈簧位能求 $R,T$。位移以晶格間距 $a$ 為單位，時間以 $t_0=\sqrt{M/K}$ 為單位。
+
+對同一個波數 $k$，單一質量雜質的解析反射率為
+
+```math
+\alpha=\frac{\Delta M}{M}\tan\frac{ka}{2},
+\qquad R=\frac{\alpha^2}{1+\alpha^2},
+\qquad T=\frac{1}{1+\alpha^2}.
+```
+
+能量比例由 $\alpha^2$ 決定，所以重、輕雜質的反射率重疊。透射相位 $\arg(t)=\arctan\alpha$ 會隨質量差變號，因而可從探針看見同能量的波包發生不同的相移。實際入射波包含有一段波數分布，頁面的解析能量以整個入射能量頻譜加權。 [完整推導與量測定義](docs/physics-model.md)
+
+預設試驗的總能量最大漂移為 **0.02894%**。將時間步長減半並加長晶格後，反射率改變 **約 0.000012 個百分點**。 [誤差與收斂紀錄](docs/verification.md#數值測試)
+
+## 開發與發布
+
+`index.html` 同時是完整的可執行檔與原始碼，包含 HTML、CSS、JavaScript、Canvas 圖表及 MathML 公式。數值測試直接載入頁面內的物理核心。瀏覽器測試以封鎖網路的 Chromium 驗證本機開檔、桌面與手機操作、掃描和 CSV 下載。
 
 ```sh
 node --test tests/physics.test.cjs
 node --test tests/browser.test.cjs
 ```
 
-## GitHub Pages
+第二行需要 Playwright 與 Chromium。套件安裝在其他位置時，可用 `PLAYWRIGHT_MODULE` 指定目錄。 [測試環境與發版步驟](docs/verification.md)
 
-`main` 根目錄已有首頁 `index.html` 與 `.nojekyll`。在儲存庫開啟 **Settings → Pages**，選 **Deploy from a branch**，指定 **main** 和 **/(root)** 後儲存。到 **Actions** 確認 Pages 部署完成，再在預定網址跑一次預設實驗。 [GitHub Pages 設定](https://github.com/PingScientist/Simulator-Phonon/settings/pages) · [GitHub 官方說明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-
-[部署完成後的預定網址](https://pingscientist.github.io/Simulator-Phonon/)
+GitHub Pages 從 `main` 根目錄發布，首頁為 `index.html`，空白 `.nojekyll` 提供靜態發布。更新推送後可在 Actions 查看部署結果。 [線上模擬器](https://pingscientist.github.io/Simulator-Phonon/) · [Pages 設定](https://github.com/PingScientist/Simulator-Phonon/settings/pages)
