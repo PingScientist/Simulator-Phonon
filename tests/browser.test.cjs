@@ -81,7 +81,7 @@ async function exportCsv(page, filename, rows) {
   return csv;
 }
 
-test('desktop file opens offline and runs scattering, both scans, and CSV export', async () => {
+test('offline desktop guide connects lattice positions, scattering results, and both scans', async () => {
   await withOfflinePage({width: 1440, height: 1015}, async page => {
     const clock = page.locator('#clock');
     await page.locator('#step').click();
@@ -91,8 +91,37 @@ test('desktop file opens offline and runs scattering, both scans, and CSV export
     await page.locator('#play').click();
     const paused = await clock.textContent();
     assert.equal(await page.locator('#play').textContent(), '播放');
-    await finish(page);
+    await page.locator('#prediction').selectOption('same');
+    await page.locator('#guide-impact').click();
+    await page.locator('#guide-impact:not([disabled])').waitFor(longTimeout);
+    assert.equal(await page.locator('#experiment').getAttribute('data-phase'), 'impact');
+    assert.equal(await page.locator('[data-atom-view="defect"]').getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator('#inspector-range').textContent(), /中央格點.*-5 到 5/);
+    assert.equal(await page.locator('#guide-impact').getAttribute('aria-current'), 'step');
+    const impactTime = await clock.textContent();
+    await page.locator('#atom-step').click();
+    await page.waitForFunction(time => document.querySelector('#clock').value !== time, impactTime);
+    await page.locator('#atom-slow').click();
+    assert.equal(await page.locator('#atom-slow').getAttribute('aria-pressed'), 'true');
+    await page.locator('#atom-slow').click();
+    assert.equal(await page.locator('#atom-slow').getAttribute('aria-pressed'), 'false');
+    await page.locator('[data-atom-case="2"]').click();
+    assert.equal(await page.locator('[data-atom-case="2"]').getAttribute('aria-pressed'), 'true');
+    const painted = await page.locator('#atom-plot').evaluate(canvas => {
+      const alpha = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      return alpha.some((value, index) => index % 4 === 3 && value > 0);
+    });
+    assert.equal(painted, true);
+    await page.locator('#guide-result').click();
+    await page.locator('#results[data-ready=true]').waitFor(longTimeout);
+    assert.equal(await page.locator('#quality').getAttribute('data-passed'), 'true');
+    await page.waitForFunction(() => document.activeElement.id === 'measure-heading');
     assert.notEqual(await clock.textContent(), paused);
+    assert.match(await page.locator('#interpret-title').textContent(), /反射的能量相同/);
+    assert.match(await page.locator('#interpret-prediction').textContent(), /你的預測.*相同/);
+    assert.deepEqual(await page.locator('#energy-rows output').allTextContents(),
+      ['0.00%', '100.00%', '36.43%', '63.57%', '36.43%', '63.57%']);
+    assert.deepEqual(await page.locator('#arrival output').allTextContents(), ['0.000', '+0.795', '−0.795']);
 
     const [control, heavy, light] = await values(page, 'results');
     assert.ok(control.R < 1e-5 && Math.abs(control.T - 1) < 1e-5 && control.phaseR === null);
@@ -103,11 +132,16 @@ test('desktop file opens offline and runs scattering, both scans, and CSV export
     const [, heavyDelay, lightDelay] = await values(page, 'delays');
     assert.ok(Math.abs(heavyDelay.delayT - 0.7947) < 0.002 && Math.abs(lightDelay.delayT + 0.7947) < 0.002);
 
-    for (const display of ['trace-reflect', 'trace-zoom', 'trace-envelope']) {
-      const button = page.locator('#' + display);
-      await button.click();
-      assert.equal(await button.getAttribute('aria-pressed'), 'true');
-    }
+    await page.locator('#show-phase').click();
+    assert.equal(await page.locator('#trace-reflect').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#trace-zoom').getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator('#trace-location').textContent(), /左探針.*n = -80/);
+    await page.locator('#locate-probe').click();
+    assert.equal(await page.locator('[data-atom-view="left"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('#show-arrival').click();
+    assert.equal(await page.locator('#trace-transmit').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#trace-envelope').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#trace-zoom').getAttribute('aria-pressed'), 'false');
 
     await runScan(page, 'scan-mass');
     await exportCsv(page, 'phonon-mass-scan.csv', 21);
@@ -125,6 +159,9 @@ test('desktop file opens offline and runs scattering, both scans, and CSV export
     assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
     await finish(page);
     assert.ok((await values(page, 'results')).every(row => row.R < 1e-5 && row.phaseR === null));
+    assert.match(await page.locator('#interpret-title').textContent(), /等質量晶格/);
+    await page.locator('#guide-start').click();
+    assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
   });
 });
 
@@ -137,6 +174,8 @@ test('375 px offline view runs changed settings and resets without horizontal ov
     await page.locator('#bandwidth').fill('0.069');
     assert.equal(await page.locator('#bandwidth-value').textContent(), '0.069');
     await finish(page);
+    assert.match(await page.locator('#interpret-phase').textContent(), /左探針.*波峰/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     await page.locator('#reset').click();
     assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
   });
