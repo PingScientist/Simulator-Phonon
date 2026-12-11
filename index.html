@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f2eb">
+<title>一維晶格的雜質散射｜聲子散射實驗室</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f4f2eb;
+    --surface: #fffefa;
+    --ink: #152a35;
+    --muted: #50636b;
+    --line: #d6dedb;
+    --teal: #126451;
+    --teal-hover: #0b4d3e;
+    --teal-pale: #e5f0e9;
+    --stage: #101f2a;
+    --stage-line: #2c434f;
+    --stage-muted: #b1c2ca;
+    --neutral: #536c82;
+    --heavy: #9b490e;
+    --light: #087366;
+    --radius: 15px;
+    --number-font: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  button, input { font: inherit; }
+  button {
+    min-height: 42px;
+    padding: 7px 13px;
+    border: 1px solid #c4d1cb;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .91rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #eff4ee; }
+  button:disabled { opacity: .46; cursor: default; }
+  button.primary { background: var(--teal); color: white; border-color: var(--teal); }
+  button.primary:hover:not(:disabled) { background: var(--teal-hover); }
+  button[aria-pressed="true"] { background: var(--teal-pale); border-color: #89ad9d; color: #115342; }
+  :focus-visible { outline: 3px solid #098373; outline-offset: 3px; }
+  a { color: var(--teal); text-underline-offset: .22em; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(2.05rem, 5vw, 3.25rem); font-weight: 790; line-height: 1.12; letter-spacing: -.045em; }
+  h2 { font-size: 1.32rem; line-height: 1.3; letter-spacing: -.02em; }
+  h3 { font-size: 1rem; line-height: 1.35; }
+  sup, sub { line-height: 0; }
+  .wrap { width: min(1220px, calc(100% - 52px)); margin-inline: auto; }
+  .masthead { border-bottom: 1px solid var(--line); }
+  .masthead-inner { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; white-space: nowrap; }
+  .mark { width: 23px; height: 19px; display: inline-flex; align-items: center; justify-content: space-between; color: var(--teal); }
+  .mark i { background: currentColor; width: 3px; height: 7px; border-radius: 4px; }
+  .mark i:nth-child(2), .mark i:nth-child(4) { height: 12px; }
+  .mark i:nth-child(3) { height: 19px; }
+  nav { display: flex; gap: clamp(12px, 3vw, 31px); }
+  nav a { font-size: .87rem; text-decoration: none; color: #435b63; font-weight: 650; padding-block: 10px; white-space: nowrap; }
+  nav a:hover { color: var(--teal); text-decoration: underline; }
+  main { padding: 32px 0 50px; }
+  .intro { margin-bottom: 23px; }
+  .course { font-size: .78rem; font-weight: 750; letter-spacing: .08em; color: var(--teal); margin-bottom: 7px; }
+  .intro p { color: var(--muted); margin-top: 9px; }
+  .experiment { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 15px; align-items: stretch; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .stage {
+    min-width: 0;
+    background: var(--stage);
+    border: 1px solid #172e3b;
+    color: #f9fbfa;
+    border-radius: var(--radius);
+    padding: 16px 17px 10px;
+    box-shadow: 0 11px 28px #17273313;
+  }
+  .stage-heading, .heading-row, .scan-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .stage-heading { padding: 1px 4px 8px; }
+  .stage-heading h2 { font-size: 1.08rem; }
+  .stage-state { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: .8rem; }
+  .stage-state output { color: #d5e1e5; font-family: var(--number-font); }
+  .stage-state span { color: #dbf4e8; background: #224039; border-radius: 6px; padding: 2px 7px; }
+  canvas { display: block; width: 100%; }
+  #lattice-plot { height: 360px; }
+  .parameters { padding: 18px; }
+  .parameters h2 { margin-bottom: 11px; }
+  .control { margin: 12px 0; }
+  .control label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .9rem; font-weight: 700; }
+  .control output { color: var(--teal); font: 650 .94rem var(--number-font); }
+  input[type="range"] { width: 100%; min-height: 30px; margin: 1px 0 0; display: block; accent-color: var(--teal); cursor: pointer; }
+  .range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: .73rem; font-family: var(--number-font); }
+  .masses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 9px 0 13px; }
+  .mass { padding: 5px 3px; text-align: center; border: 1px solid var(--line); border-radius: 6px; font-size: .74rem; }
+  .mass strong { font: 700 .83rem var(--number-font); display: block; margin-top: 2px; }
+  .case-0 { color: var(--neutral); }
+  .case-1 { color: var(--heavy); }
+  .case-2 { color: var(--light); }
+  .advanced { border-top: 1px solid var(--line); padding-top: 6px; margin-bottom: 9px; }
+  summary { cursor: pointer; min-height: 30px; font-weight: 650; font-size: .86rem; color: var(--teal); padding: 3px 0; }
+  .advanced p { color: var(--muted); font-size: .77rem; }
+  #finish { width: 100%; }
+  .transport { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .transport button { padding-inline: 3px; }
+  .below { margin-top: 23px; }
+  .section-heading { margin-bottom: 10px; }
+  .section-heading p, .subtle { color: var(--muted); font-size: .86rem; }
+  .section-heading p { margin-top: 5px; }
+  .results-grid { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: 15px; }
+  .result-panel, .trace-panel, .sweep-panel, .theory-panel { padding: 16px 18px; min-width: 0; }
+  .summary-line { background: #edf2eb; border-radius: 7px; padding: 8px 10px; margin: 10px 0; color: #354e54; font-size: .83rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 6px; border-bottom: 1px solid #e2e8e3; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #3f555e; font-weight: 700; }
+  tbody th { white-space: nowrap; }
+  td .theory-value { display: block; font-size: .72rem; color: var(--muted); }
+  table[data-ready="false"] td { color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 6px 0 2px; font-size: .79rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key-line { width: 22px; display: inline-block; border-top: 2px solid currentColor; }
+  .key-line.case-1 { border-top-style: dashed; }
+  .key-line.case-2 { border-top-style: dotted; }
+  .switches { display: flex; gap: 5px; flex-wrap: wrap; }
+  .switches[hidden] { display: none; }
+  .switches button { min-height: 35px; padding: 3px 8px; font-size: .8rem; }
+  #trace-plot { height: 228px; }
+  #trace-caption { min-height: 2.4em; font-size: .78rem; color: var(--muted); }
+  .sweep-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .66fr); gap: 20px; align-items: center; }
+  .sweep-panel .legend { margin-left: 5px; }
+  #sweep-plot { height: 230px; }
+  .sweep-copy { display: grid; gap: 9px; align-content: start; }
+  .scan-actions { justify-content: flex-start; gap: 6px; }
+  #scan-status { min-height: 2.7em; }
+  #scan-cancel[hidden] { display: none; }
+  .theory-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; row-gap: 13px; }
+  .theory-panel p { color: #435b63; font-size: .9rem; margin-top: 5px; }
+  .theory-panel h3 { margin-bottom: 6px; }
+  .equation { background: #f0f4ed; padding: 9px 10px; border-radius: 7px; margin: 7px 0; overflow: auto; }
+  math { font-size: 1.06rem; }
+  .footnote { margin-top: 21px; color: var(--muted); font-size: .79rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 920px) {
+    .wrap { width: min(100% - 34px, 1220px); }
+    .experiment { grid-template-columns: minmax(0, 1fr) 250px; gap: 11px; }
+    .stage, .parameters { padding-inline: 12px; }
+    .results-grid { gap: 11px; }
+    .result-panel, .trace-panel { padding-inline: 12px; }
+  }
+  @media (max-width: 690px) {
+    .wrap { width: calc(100% - 26px); }
+    .masthead-inner { min-height: 55px; gap: 6px; }
+    .brand { font-size: .88rem; gap: 6px; }
+    .mark { width: 18px; }
+    nav { gap: 10px; }
+    nav a { font-size: .77rem; }
+    main { padding-top: 23px; }
+    .intro { margin-bottom: 16px; }
+    .intro p { font-size: .92rem; }
+    .experiment, .results-grid, .sweep-panel, .theory-panel { grid-template-columns: minmax(0, 1fr); }
+    #lattice-plot { height: 293px; }
+    .parameters { padding: 14px; }
+    .parameters h2 { margin-bottom: 4px; }
+    button, .transport button, .switches button { min-height: 44px; }
+    .control { margin-block: 8px; }
+    .below { margin-top: 19px; }
+    .sweep-panel { gap: 10px; }
+    #sweep-plot { height: 205px; }
+    .result-panel table { font-size: .76rem; }
+    .result-panel th, .result-panel td { padding-inline: 4px; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>聲子散射實驗室</div>
+    <nav aria-label="頁面區段"><a href="#experiment">實驗</a><a href="#measurements">量測</a><a href="#theory">解析解</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div class="course">熱統計物理一 · BONUS 5 §2.1</div>
+    <h1>一維晶格的雜質散射</h1>
+    <p>同一個高斯波包撞上重、輕雜質時，反射能量與散射相位會怎麼變？</p>
+  </div>
+
+  <section class="experiment" id="experiment" aria-label="波包散射實驗">
+    <div class="stage">
+      <div class="stage-heading">
+        <h2>三組同步對照</h2>
+        <div class="stage-state"><output id="clock" aria-live="off">t/t₀ 0.0</output><span id="stage-status" role="status">準備入射</span></div>
+      </div>
+      <canvas id="lattice-plot" role="img" aria-label="無雜質、重雜質與輕雜質的晶格位移圖。三組共用時間、位置和振幅尺度。"></canvas>
+    </div>
+    <aside class="panel parameters" aria-labelledby="parameter-heading">
+      <h2 id="parameter-heading">實驗參數</h2>
+      <div class="control">
+        <label for="wave-number">中心波數 <span><i>k</i>₀<i>a</i> <output id="wave-value" for="wave-number">1.80</output></span></label>
+        <input id="wave-number" type="range" min="0.45" max="2.45" step="0.01" value="1.80">
+        <div class="range-labels" aria-hidden="true"><span>0.45</span><span>2.45</span></div>
+      </div>
+      <div class="control">
+        <label for="mass-difference">質量差幅度 <span>δ <output id="delta-value" for="mass-difference">0.60</output></span></label>
+        <input id="mass-difference" type="range" min="0" max="0.90" step="0.01" value="0.60">
+        <div class="range-labels" aria-hidden="true"><span>0</span><span>0.90</span></div>
+      </div>
+      <div class="masses" aria-label="三組中央原子的質量">
+        <div class="mass case-0">無雜質<strong>1.00 M</strong></div>
+        <div class="mass case-1">重雜質<strong id="heavy-mass">1.60 M</strong></div>
+        <div class="mass case-2">輕雜質<strong id="light-mass">0.40 M</strong></div>
+      </div>
+      <details class="advanced">
+        <summary>波包寬度</summary>
+        <div class="control">
+          <label for="bandwidth">振幅譜寬度 <span>σ<sub>ka</sub> <output id="bandwidth-value" for="bandwidth">0.045</output></span></label>
+          <input id="bandwidth" type="range" min="0.025" max="0.085" step="0.001" value="0.045">
+        </div>
+        <p>頻譜越寬，入射波包在空間上越窄。</p>
+      </details>
+      <button class="primary" id="finish">跑到波包分離</button>
+      <div class="transport">
+        <button id="play" type="button">播放</button>
+        <button id="step" type="button">單步</button>
+        <button id="reset" type="button">重置</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="below" id="measurements" aria-labelledby="measure-heading">
+    <div class="section-heading">
+      <h2 id="measure-heading">量測與解析對照</h2>
+      <p>分離後加總左右兩側的波包能量。相位和群延遲由探針的時間訊號求得。</p>
+    </div>
+    <div class="results-grid">
+      <div class="panel result-panel">
+        <h3>散射係數</h3>
+        <p class="summary-line" id="quality" role="status">波包分離後顯示數值與能量檢查。</p>
+        <table id="results" data-ready="false">
+          <caption class="sr-only">數值結果及對應解析值</caption>
+          <thead><tr><th scope="col">組別</th><th scope="col"><i>R</i> / %</th><th scope="col"><i>T</i> / %</th><th scope="col">φ<sub>r</sub> / rad</th><th scope="col">φ<sub>t</sub> / rad</th></tr></thead>
+          <tbody id="result-body"></tbody>
+        </table>
+        <table id="delays" data-ready="false">
+          <caption class="sr-only">探針群延遲及對應解析值</caption>
+          <thead><tr><th scope="col">群延遲 / <i>t</i>₀</th><th scope="col">反射</th><th scope="col">透射</th></tr></thead>
+          <tbody id="delay-body"></tbody>
+        </table>
+        <p id="result-note" class="subtle" style="margin-top:7px">每格上列為數值量測，下列為解析值。</p>
+      </div>
+
+      <div class="panel trace-panel">
+        <div class="heading-row">
+          <h3>探針波形</h3>
+          <div class="switches" role="group" aria-label="探針顯示">
+            <button id="trace-reflect" aria-pressed="false">反射</button>
+            <button id="trace-transmit" aria-pressed="true">透射</button>
+            <button id="trace-envelope" aria-pressed="false">包絡</button>
+            <button id="trace-zoom" aria-pressed="false">放大</button>
+          </div>
+        </div>
+        <div class="legend" aria-hidden="true"><span><i class="key-line case-0"></i>無雜質</span><span><i class="key-line case-1"></i>重雜質</span><span><i class="key-line case-2"></i>輕雜質</span></div>
+        <canvas id="trace-plot" role="img" aria-label="三個案例在選定探針的時間波形"></canvas>
+        <p id="trace-caption">右探針記錄透射訊號，無雜質組提供相位與到達時間的基準。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="below panel sweep-panel" aria-labelledby="scan-heading">
+    <div>
+      <div class="heading-row">
+        <h2 id="scan-heading">參數掃描</h2>
+        <div id="weak-axis" class="switches" role="group" aria-label="長波圖表橫軸" hidden>
+          <button id="weak-frequency" aria-pressed="true">依頻率</button>
+          <button id="weak-mass" aria-pressed="false">依質量差</button>
+        </div>
+      </div>
+      <canvas id="sweep-plot" role="img" aria-label="反射率的數值掃描和解析曲線"></canvas>
+      <div class="legend" id="sweep-legend" aria-hidden="true"><span>實線　解析</span><span class="case-1">△　重雜質</span><span class="case-2">○　輕雜質</span></div>
+    </div>
+    <div class="sweep-copy">
+      <p class="subtle">質量掃描固定目前的波包。長波檢查用低頻波包，分別驗證反射率隨頻率與質量差的二次尺度律。</p>
+      <div class="scan-actions">
+        <button id="scan-mass">掃描質量差</button>
+        <button id="scan-wave">檢查長波極限</button>
+        <button id="scan-cancel" hidden>停止掃描</button>
+        <button id="export" disabled>匯出 CSV</button>
+      </div>
+      <p class="subtle" id="scan-status" role="status">圖中的解析曲線使用目前入射波包的能量頻譜。</p>
+    </div>
+  </section>
+
+  <section class="below" id="theory" aria-labelledby="theory-heading">
+    <div class="section-heading"><h2 id="theory-heading">解析解與量測基準</h2></div>
+    <div class="panel theory-panel">
+      <div>
+        <h3>色散與散射振幅</h3>
+        <p>相鄰原子由彈簧常數 <i>K</i> 耦合，平移對稱的區域質量為 <i>M</i>。定義 <i>q</i> = <i>ka</i>、<i>t</i>₀ = √(<i>M</i>/<i>K</i>)，均勻鏈的正頻率色散為 ω<i>t</i>₀ = 2 sin(<i>q</i>/2)，其中 0 &lt; <i>q</i> &lt; π。</p>
+        <p>採用 e<sup>i(<i>qn</i>−ω<i>t</i>)</sup>。令左側空間因子為 e<sup>i<i>qn</i></sup> + <i>r</i>e<sup>−i<i>qn</i></sup>，右側為 <i>t</i>e<sup>i<i>qn</i></sup>，在 <i>n</i> = 0 接合給出 <i>t</i> = 1 + <i>r</i>。把兩側解代入中央質量 <i>M</i> + Δ<i>M</i> 的運動方程，可得 2i<i>K</i> sin(<i>q</i>) <i>r</i> + Δ<i>M</i>ω²(1 + <i>r</i>) = 0。</p>
+        <div class="equation">
+          <math display="block"><mi>α</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>M</mi><msup><mi>ω</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>K</mi><mi>sin</mi><mi>q</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>M</mi></mrow><mi>M</mi></mfrac><mi>tan</mi><mfrac><mi>q</mi><mn>2</mn></mfrac><mo>,</mo><mspace width=".6em"/><mi>r</mi><mo>=</mo><mfrac><mrow><mi>i</mi><mi>α</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>i</mi><mi>α</mi></mrow></mfrac><mo>,</mo><mspace width=".6em"/><mi>t</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>i</mi><mi>α</mi></mrow></mfrac></math>
+        </div>
+        <p>左右宿主相同，能量比例可由振幅平方取得。<i>R</i> = |<i>r</i>|² = α²/(1 + α²)，<i>T</i> = |<i>t</i>|² = 1/(1 + α²)。長波且弱散射時，<i>R</i> ≈ (Δ<i>M</i>/<i>M</i>)²(ω<i>t</i>₀)²/4。</p>
+      </div>
+      <div>
+        <h3>有限波包與探針</h3>
+        <p>反射率與透射率的解析基準，依入射頻譜的能量權重 ω²|<i>A</i>(<i>q</i>)|² 加權。數值讀值來自左右兩側的彈簧位能與動能，各格點分得相鄰彈簧的一半能量。波包中心穿過探針後，等中央區能量夠小再計算比例。</p>
+        <p>中心頻率處的透射相位為 φ<sub>t</sub> = arctan α，反射相位為 φ<sub>r</sub> = arg(iα) + arctan α，取主值於 (−π, π]。相位斜率給出群延遲 dφ/dω。此處重雜質的延遲為正，輕雜質為負。弱反射時兩組反射波接近反相。</p>
+        <p>右探針以無雜質組作為透射基準。左探針先扣掉無雜質組的入射訊號，再用入射頻譜校正到雜質的往返相位。積分使用 velocity Verlet，探針的傅立葉取樣頻率依積分步長校正。顯示的時間、位移與能量分別以 <i>t</i>₀、<i>a</i> 和 <i>Ka</i>² 為單位。</p>
+      </div>
+    </div>
+  </section>
+  <p class="footnote">課程依據為《Thermal &amp; Statistical Physics I · Bonus 5》§2.1。瀏覽器可直接開啟本檔並執行全部實驗。</p>
+</main>
+<script id="physics">
+"use strict";
+
+const Phonon = (() => {
+  const omega = q => 2 * Math.sin(q / 2);
+  const wrapPhase = phase => Math.atan2(Math.sin(phase), Math.cos(phase));
+
+  function spectrum(q0, width, samples) {
+    const modes = [];
+    for (let i = 0; i <= samples; i++) {
+      const offset = 10 * i / samples - 5;
+      const q = q0 + width * offset;
+      if (q <= 0 || q >= Math.PI) continue;
+      const taper = i === 0 || i === samples ? 0.5 : 1;
+      const amplitude = taper * Math.exp(-0.5 * offset * offset);
+      modes.push({q, amplitude, frequency: omega(q)});
+    }
+    return modes;
+  }
+
+  function analytic(q, eta) {
+    const cosine = Math.cos(q / 2);
+    const alpha = eta * Math.tan(q / 2);
+    const transmission = 1 / (1 + alpha * alpha);
+    const phaseT = Math.atan(alpha);
+    return {
+      R: alpha * alpha * transmission,
+      T: transmission,
+      phaseR: eta === 0 ? null : wrapPhase(Math.sign(eta) * Math.PI / 2 + phaseT),
+      phaseT,
+      delay: eta * transmission / (2 * cosine ** 3),
+    };
+  }
+
+  function weightedReflectance(modes, eta) {
+    let reflected = 0;
+    let energy = 0;
+    for (const {q, amplitude, frequency} of modes) {
+      const weight = (frequency * amplitude) ** 2;
+      reflected += weight * analytic(q, eta).R;
+      energy += weight;
+    }
+    return reflected / energy;
+  }
+
+  function geometry(q0, width, delta, options) {
+    const spatialWidth = 1 / width;
+    const launch = Math.ceil(Math.max(120, 9 * spatialWidth));
+    const probe = Math.ceil(Math.max(48, 3.6 * spatialWidth));
+    const central = Math.ceil(Math.max(16, 1.8 * spatialWidth));
+    const slowVelocity = Math.cos(Math.min(q0 + 3.8 * width, Math.PI - 0.1) / 2);
+    const fastVelocity = Math.cos(Math.max(q0 - 3.8 * width, 0) / 2);
+    const groupVelocity = Math.cos(q0 / 2);
+    const dt = 0.04 * Math.min(1, Math.sqrt((1 - delta) / 0.4)) * (options.stepScale ?? 1);
+    const sampleEvery = Math.max(1, Math.round(0.24 / dt));
+    const stopTime = (launch + probe + 5.2 * spatialWidth) / slowVelocity;
+    const stopStep = Math.ceil(stopTime / (dt * sampleEvery)) * sampleEvery;
+    const duration = stopStep * dt;
+    const half = Math.ceil(Math.max(680, launch + 7 * spatialWidth + 70,
+      fastVelocity * duration - launch + 7 * spatialWidth + 70)) + (options.extraSites ?? 0);
+    const view = Math.ceil(Math.max(launch, groupVelocity * duration - launch) + 5 * spatialWidth + 8);
+    return {dt, duration, view, groupVelocity, launch, probe, central, stopStep, sampleEvery, half};
+  }
+
+  function initialPacket(config, modes) {
+    const {half, launch} = config;
+    const position = new Float64Array(2 * half + 1);
+    const velocity = new Float64Array(position.length);
+    const normalization = 0.08 / modes.reduce((sum, mode) => sum + mode.amplitude, 0);
+    for (const {q, amplitude, frequency} of modes) {
+      const weight = normalization * amplitude;
+      const initialPhase = q * (1 - half + launch);
+      const cosStep = Math.cos(q);
+      const sinStep = Math.sin(q);
+      let cosine = Math.cos(initialPhase);
+      let sine = Math.sin(initialPhase);
+      for (let i = 1; i < position.length - 1; i++) {
+        position[i] += weight * cosine;
+        velocity[i] += weight * frequency * sine;
+        const nextCosine = cosine * cosStep - sine * sinStep;
+        sine = sine * cosStep + cosine * sinStep;
+        cosine = nextCosine;
+      }
+    }
+    return {position, velocity};
+  }
+
+  function calculateAcceleration(system, center) {
+    const {position, accel, inverseMass} = system;
+    for (let i = 1; i < position.length - 1; i++) {
+      accel[i] = position[i - 1] - 2 * position[i] + position[i + 1];
+    }
+    accel[center] *= inverseMass;
+  }
+
+  function advanceSystem(system, center, dt) {
+    const {position, velocity, accel} = system;
+    const halfStep = dt / 2;
+    for (let i = 1; i < position.length - 1; i++) {
+      velocity[i] += halfStep * accel[i];
+      position[i] += dt * velocity[i];
+    }
+    calculateAcceleration(system, center);
+    for (let i = 1; i < position.length - 1; i++) {
+      velocity[i] += halfStep * accel[i];
+    }
+  }
+
+  function energies(system, {half, central}) {
+    const {position, velocity, mass} = system;
+    let left = 0;
+    let right = 0;
+    let near = 0;
+    let edge = 0;
+    let leftSpring = 0;
+    for (let i = 0; i < position.length; i++) {
+      const x = i - half;
+      const rightSpring = i + 1 < position.length ? (position[i + 1] - position[i]) ** 2 / 4 : 0;
+      const kinetic = 0.5 * (x === 0 ? mass : 1) * velocity[i] ** 2;
+      const siteEnergy = kinetic + leftSpring + rightSpring;
+      leftSpring = rightSpring;
+      if (x < -central) left += siteEnergy;
+      else if (x > central) right += siteEnergy;
+      else near += siteEnergy;
+      if (Math.abs(x) >= half - 24) edge += siteEnergy;
+    }
+    return {left, right, near, edge, total: left + right + near};
+  }
+
+  function createRun({q0, width, delta}, options = {}) {
+    const config = geometry(q0, width, delta, options);
+    const {half, dt, probe, stopStep, sampleEvery} = config;
+    // The spectral quadrature resolves the packet over the entire chain.
+    const count = Math.max(240, Math.ceil(12 * width * (half + config.launch) / Math.PI));
+    const modes = spectrum(q0, width, count);
+    const initial = initialPacket(config, modes);
+    const systems = [0, delta, -delta].map(eta => {
+      const system = {
+        eta,
+        mass: 1 + eta,
+        inverseMass: 1 / (1 + eta),
+        position: initial.position.slice(),
+        velocity: initial.velocity.slice(),
+        accel: new Float64Array(initial.position.length),
+        left: [],
+        right: [],
+        initialEnergy: 0,
+        maxDrift: 0,
+        maxEdge: 0,
+      };
+      calculateAcceleration(system, half);
+      system.initialEnergy = energies(system, config).total;
+      return system;
+    });
+    const times = [];
+    let step = 0;
+
+    function sample() {
+      times.push(step * dt);
+      const checkEnergy = (times.length - 1) % 8 === 0 || step === stopStep;
+      for (const system of systems) {
+        system.left.push(system.position[half - probe]);
+        system.right.push(system.position[half + probe]);
+        if (checkEnergy) {
+          const energy = energies(system, config);
+          system.maxDrift = Math.max(system.maxDrift, Math.abs(energy.total / system.initialEnergy - 1));
+          system.maxEdge = Math.max(system.maxEdge, energy.edge / system.initialEnergy);
+        }
+      }
+    }
+
+    sample();
+    return {
+      config, q0, width, delta, systems, modes, times,
+      get time() { return step * dt; },
+      get done() { return step === stopStep; },
+      advance(steps) {
+        const end = Math.min(step + steps, stopStep);
+        while (step < end) {
+          for (const system of systems) advanceSystem(system, half, dt);
+          step++;
+          if (step % sampleEvery === 0) sample();
+        }
+      },
+    };
+  }
+
+  function probeSpectrum(run, q) {
+    const coefficients = run.systems.map(() => ({leftR: 0, leftI: 0, rightR: 0, rightI: 0}));
+    // Verlet advances a perfect host mode with this discrete-time frequency.
+    const {dt} = run.config;
+    const frequency = 2 * Math.asin(dt * omega(q) / 2) / dt;
+    for (let i = 0; i < run.times.length; i++) {
+      const scale = i === 0 || i === run.times.length - 1 ? 0.5 : 1;
+      const phase = frequency * run.times[i];
+      const cosine = scale * Math.cos(phase);
+      const sine = scale * Math.sin(phase);
+      for (let j = 0; j < run.systems.length; j++) {
+        const system = run.systems[j];
+        const coefficient = coefficients[j];
+        coefficient.leftR += cosine * system.left[i];
+        coefficient.leftI += sine * system.left[i];
+        coefficient.rightR += cosine * system.right[i];
+        coefficient.rightI += sine * system.right[i];
+      }
+    }
+    const reference = coefficients[0];
+    const incomingPhase = Math.atan2(reference.leftI, reference.leftR);
+    const referencePhase = Math.atan2(reference.rightI, reference.rightR);
+    const incomingAmplitude = Math.hypot(reference.leftI, reference.leftR);
+    return coefficients.map(value => {
+      const reflectedReal = value.leftR - reference.leftR;
+      const reflectedImaginary = value.leftI - reference.leftI;
+      return {
+        reflectedRatio: Math.hypot(reflectedReal, reflectedImaginary) / incomingAmplitude,
+        phaseR: wrapPhase(Math.atan2(reflectedImaginary, reflectedReal)
+          - incomingPhase - 2 * q * run.config.probe),
+        phaseT: wrapPhase(Math.atan2(value.rightI, value.rightR) - referencePhase),
+      };
+    });
+  }
+
+  function measure(run) {
+    const offset = Math.min(0.015, 0.35 * run.width);
+    const below = run.q0 - offset;
+    const above = run.q0 + offset;
+    const frequencyDifference = omega(above) - omega(below);
+    const low = probeSpectrum(run, below);
+    const high = probeSpectrum(run, above);
+    const center = probeSpectrum(run, run.q0);
+    return run.systems.map((system, i) => {
+      const {left, right, near} = energies(system, run.config);
+      const R = left / system.initialEnergy;
+      const T = right / system.initialEnergy;
+      const hasReflection = system.eta !== 0 && R > 2e-5
+        && Math.min(low[i].reflectedRatio, center[i].reflectedRatio, high[i].reflectedRatio) > 0.004;
+      const prediction = analytic(run.q0, system.eta);
+      const weightedR = weightedReflectance(run.modes, system.eta);
+      return {
+        eta: system.eta, R, T, near: near / system.initialEnergy,
+        maxDrift: system.maxDrift, maxEdge: system.maxEdge,
+        phaseR: hasReflection ? center[i].phaseR : null,
+        phaseT: center[i].phaseT,
+        delayR: hasReflection ? wrapPhase(high[i].phaseR - low[i].phaseR) / frequencyDifference : null,
+        delayT: wrapPhase(high[i].phaseT - low[i].phaseT) / frequencyDifference,
+        theory: {...prediction, R: weightedR, T: 1 - weightedR},
+      };
+    });
+  }
+
+  return {analytic, createRun, measure, omega, spectrum, weightedReflectance, wrapPhase};
+})();
+</script>
+<script>
+"use strict";
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const names = ["無雜質", "重雜質", "輕雜質"];
+  const colors = ["#536c82", "#9b490e", "#087366"];
+  const stageColors = ["#bacdda", "#ffbc7e", "#71dfc9"];
+  const dashes = [[], [7, 3], [2, 3]];
+  const font = '-apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif';
+  const mono = 'ui-monospace, "SFMono-Regular", Consolas, monospace';
+  const rails = [$("wave-number"), $("mass-difference"), $("bandwidth")];
+  const [lattice, trace, sweep] = ["lattice-plot", "trace-plot", "sweep-plot"].map($);
+
+  let run;
+  let result = null;
+  let playback = "idle";
+  let scanned = null;
+  let scanActive = false;
+  let showReflection = false;
+  let showEnvelope = false;
+  let zoomTrace = false;
+  let lastFrame = null;
+  let framePending = false;
+
+  function settings() {
+    return {q0: Number(rails[0].value), delta: Number(rails[1].value), width: Number(rails[2].value)};
+  }
+
+  function resetRun() {
+    const configuration = settings();
+    playback = "idle";
+    lastFrame = null;
+    run = Phonon.createRun(configuration);
+    result = null;
+    $("wave-value").value = run.q0.toFixed(2);
+    $("delta-value").value = run.delta.toFixed(2);
+    $("bandwidth-value").value = run.width.toFixed(3);
+    $("heavy-mass").textContent = (1 + run.delta).toFixed(2) + " M";
+    $("light-mass").textContent = (1 - run.delta).toFixed(2) + " M";
+    if (!scanned) $("scan-status").textContent = "圖中的解析曲線使用目前入射波包的能量頻譜。";
+    renderResults();
+    refreshButtons();
+    queueFrame();
+  }
+
+  function refreshButtons() {
+    $("play").textContent = playback === "idle" ? (run.done ? "重播" : "播放") : "暫停";
+    $("finish").disabled = run.done || playback === "fast" || scanActive;
+    $("step").disabled = run.done || playback !== "idle" || scanActive;
+    $("play").disabled = scanActive;
+    $("reset").disabled = scanActive;
+    for (const rail of rails) rail.disabled = scanActive;
+    $("scan-wave").disabled = scanActive;
+    $("scan-mass").disabled = scanActive;
+    $("scan-cancel").hidden = !scanActive;
+    $("export").disabled = !scanned?.points.length;
+  }
+
+  function fitCanvas(canvas) {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(w * pixelRatio);
+    const pixelHeight = Math.round(h * pixelRatio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    const c = canvas.getContext("2d");
+    c.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    c.clearRect(0, 0, w, h);
+    c.lineJoin = "round";
+    return {c, w, h};
+  }
+
+  function line(c, x1, y1, x2, y2, color, width = 1) {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.stroke();
+  }
+
+  function label(c, value, x, y, {color = "#50636b", align = "left", numbers = false, size = 12} = {}) {
+    c.fillStyle = color;
+    c.font = size + "px " + (numbers ? mono : font);
+    c.textAlign = align;
+    c.textBaseline = "middle";
+    c.fillText(value, x, y);
+  }
+
+  function drawLattice() {
+    const {c, w, h} = fitCanvas(lattice);
+    const {view, half, probe, central} = run.config;
+    const left = 37;
+    const right = w - 14;
+    const top = 25;
+    const bottom = h - 23;
+    const row = (bottom - top) / 3;
+    const x = site => left + (site + view) * (right - left) / (2 * view);
+    const color = "#b1c2ca";
+    const grid = "#2c434f";
+    const boundary = Math.floor(view / 50) * 50;
+    c.fillStyle = "#182d39";
+    c.fillRect(x(-central), top, x(central) - x(-central), bottom - top);
+    for (const site of [-boundary, -boundary / 2, 0, boundary / 2, boundary]) {
+      line(c, x(site), top, x(site), bottom, grid);
+      label(c, String(site), x(site), bottom + 12, {color, align: "center", numbers: true, size: 11});
+    }
+    c.setLineDash([3, 4]);
+    for (const site of [-probe, probe]) line(c, x(site), top, x(site), bottom, "#63808d");
+    line(c, x(0), top, x(0), bottom, "#e7aa76");
+    c.setLineDash([]);
+    label(c, "左探針", x(-probe) - 4, 10, {color, align: "right", size: 11});
+    label(c, "n = 0", x(0), 10, {color: "#ffce9c", align: "center", size: 11});
+    label(c, "右探針", x(probe) + 4, 10, {color, align: "left", size: 11});
+    label(c, "位移 / a", left, 10, {color, size: 11});
+    label(c, "格點 n", right, 10, {color, align: "right", size: 11});
+
+    const scale = row * 0.35 / 0.09;
+    for (let i = 0; i < run.systems.length; i++) {
+      const system = run.systems[i];
+      const y0 = top + row * (i + 0.59);
+      const y = displacement => y0 - displacement * scale;
+      const seriesColor = stageColors[i];
+      const stripTop = top + row * i;
+      line(c, left, stripTop, right, stripTop, grid);
+      line(c, left, y0, right, y0, "#536a76");
+      label(c, names[i], left + 8, stripTop + 12, {color: seriesColor, size: 12});
+      label(c, system.mass.toFixed(2) + " M", right - 7, stripTop + 12, {color, align: "right", numbers: true, size: 11});
+      if (i === 0) {
+        label(c, "+.08", left - 4, y(0.08), {color, align: "right", numbers: true, size: 10});
+        label(c, "0", left - 4, y0, {color, align: "right", numbers: true, size: 10});
+        label(c, "−.08", left - 4, y(-0.08), {color, align: "right", numbers: true, size: 10});
+      }
+      c.save();
+      c.beginPath();
+      c.rect(left, stripTop + 20, right - left, row - 20);
+      c.clip();
+      c.beginPath();
+      for (let site = -view; site <= view; site++) {
+        const px = x(site);
+        const py = y(system.position[half + site] ?? 0);
+        if (site === -view) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.strokeStyle = seriesColor;
+      c.lineWidth = 1.4;
+      c.stroke();
+      c.fillStyle = seriesColor;
+      c.beginPath();
+      c.arc(x(0), y(system.position[half]), i === 0 ? 2.5 : 3.5, 0, 2 * Math.PI);
+      c.fill();
+      c.restore();
+    }
+    line(c, left, bottom, right, bottom, grid);
+  }
+
+  function axes(c, box, xTicks, yTicks, xTitle, yTitle) {
+    const {left, right, top, bottom} = box;
+    label(c, yTitle, left, 9, {size: 11});
+    label(c, xTitle, right, bottom + 26, {align: "right", size: 11});
+    for (const item of yTicks) {
+      line(c, left, item.at, right, item.at, "#e0e7e2");
+      label(c, item.text, left - 6, item.at, {align: "right", numbers: true, size: 10});
+    }
+    for (const item of xTicks) {
+      line(c, item.at, top, item.at, bottom, "#e0e7e2");
+      label(c, item.text, item.at, bottom + 10, {align: "center", numbers: true, size: 10});
+    }
+    line(c, left, bottom, right, bottom, "#80948e");
+    line(c, left, top, left, bottom, "#80948e");
+  }
+
+  function clipPlot(c, {left, right, top, bottom}) {
+    c.save();
+    c.beginPath();
+    c.rect(left - 1, top - 1, right - left + 2, bottom - top + 2);
+    c.clip();
+  }
+
+  function amplitudeEnvelope(series, sampleInterval) {
+    const halfPeriod = Math.max(1, Math.round(Math.PI / (Phonon.omega(run.q0) * sampleInterval)));
+    const sum = new Float64Array(series.length + 1);
+    for (let i = 0; i < series.length; i++) sum[i + 1] = sum[i] + series[i] ** 2;
+    return series.map((value, i) => {
+      const start = Math.max(0, i - halfPeriod);
+      const end = Math.min(series.length, i + halfPeriod + 1);
+      return Math.sqrt(2 * (sum[end] - sum[start]) / (end - start));
+    });
+  }
+
+  function drawTrace() {
+    const {c, w, h} = fitCanvas(trace);
+    const box = {left: 42, right: w - 12, top: 21, bottom: h - 31};
+    const {launch, probe, groupVelocity, duration, dt, sampleEvery} = run.config;
+    const center = (launch + probe) / groupVelocity;
+    const width = 1 / (run.width * groupVelocity);
+    const periods = 6 * Math.PI / Phonon.omega(run.q0);
+    const first = Math.max(0, center - (zoomTrace ? periods : 4.2 * width));
+    const last = Math.min(duration, center + (zoomTrace ? periods : 6.2 * width));
+    const x = time => box.left + (time - first) * (box.right - box.left) / (last - first);
+    const y = value => {
+      const min = showEnvelope ? 0 : -0.09;
+      return box.bottom - (value - min) * (box.bottom - box.top) / (0.09 - min);
+    };
+    const tick = (last - first) / 4;
+    const xTicks = Array.from({length: 5}, (_, i) => ({
+      at: x(first + i * tick), text: (first + i * tick).toFixed(0),
+    }));
+    const yTicks = (showEnvelope ? [0, .04, .08] : [-.08, -.04, 0, .04, .08])
+      .map(value => ({at: y(value), text: value.toFixed(2)}));
+    axes(c, box, xTicks, yTicks, "t/t₀", showEnvelope ? "振幅 / a" : "位移 / a");
+    if (run.time < first) {
+      label(c, "等待出射波包抵達探針", (box.left + box.right) / 2,
+        box.top + (box.bottom - box.top) * 0.42, {align: "center", size: 12});
+      return;
+    }
+    clipPlot(c, box);
+    for (let i = 0; i < run.systems.length; i++) {
+      const system = run.systems[i];
+      const data = showReflection
+        ? system.left.map((value, j) => value - run.systems[0].left[j])
+        : system.right;
+      const series = showEnvelope ? amplitudeEnvelope(data, dt * sampleEvery) : data;
+      c.beginPath();
+      let beginning = true;
+      for (let j = 0; j < series.length; j++) {
+        const time = run.times[j];
+        if (time < first) continue;
+        if (time > last) break;
+        if (beginning) c.moveTo(x(time), y(series[j]));
+        else c.lineTo(x(time), y(series[j]));
+        beginning = false;
+      }
+      c.setLineDash(dashes[i]);
+      c.strokeStyle = colors[i];
+      c.lineWidth = 1.45;
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function point(c, x, y, type) {
+    c.strokeStyle = colors[type];
+    c.lineWidth = 1.4;
+    c.beginPath();
+    if (type === 1) {
+      c.moveTo(x, y - 6);
+      c.lineTo(x + 6, y + 4);
+      c.lineTo(x - 6, y + 4);
+      c.closePath();
+    } else {
+      c.arc(x, y, 3, 0, 2 * Math.PI);
+    }
+    c.stroke();
+  }
+
+  function sweepGeometry() {
+    if (scanned?.mode === "wave") {
+      const byFrequency = scanned.axis === "frequency";
+      const fixedModes = Phonon.spectrum(.24, .018, 100);
+      const curve = Array.from({length: 57}, (_, i) => {
+        const q = byFrequency ? .16 + .29 * i / 56 : .24;
+        const delta = byFrequency ? .6 : .13 + .76 * i / 56;
+        const frequency = Phonon.omega(q);
+        const modes = byFrequency ? Phonon.spectrum(q, .018, 100) : fixedModes;
+        return {x: byFrequency ? frequency : delta,
+          R: Phonon.weightedReflectance(modes, delta), weak: delta ** 2 * frequency ** 2 / 4};
+      });
+      return {
+        curve, xMin: curve[0].x, xMax: curve.at(-1).x,
+        yMin: byFrequency ? .0018 : .0002, yMax: byFrequency ? .024 : .015,
+        xTicks: byFrequency ? [.18, .24, .32, .42] : [.16, .25, .40, .65, .82],
+        yTicks: byFrequency ? [.0025, .005, .01, .02] : [.00025, .001, .004, .01],
+        transform: Math.log, xTitle: byFrequency ? "中心頻率 ω₀t₀" : "質量差幅度 δ",
+        axis: scanned.axis,
+      };
+    }
+    const modes = scanned ? Phonon.spectrum(scanned.settings.q0, scanned.settings.width, 140) : run.modes;
+    const curve = Array.from({length: 57}, (_, i) => {
+      const x = .9 * i / 56;
+      return {x, R: Phonon.weightedReflectance(modes, x)};
+    });
+    const step = curve.at(-1).R > .3 ? .2 : curve.at(-1).R > .12 ? .1 : .02;
+    const yMax = Math.ceil(curve.at(-1).R / step) * step;
+    return {
+      curve, xMin: 0, xMax: .9, yMin: 0, yMax,
+      xTicks: [0, .3, .6, .9], yTicks: Array.from({length: 5}, (_, i) => i * yMax / 4),
+      transform: value => value, xTitle: "質量差幅度 δ", axis: null,
+    };
+  }
+
+  let sweepModel = null;
+  let sweepSource = null;
+  function drawSweep() {
+    const source = scanned ?? run;
+    if (sweepSource !== source) {
+      sweepModel = sweepGeometry();
+      sweepSource = source;
+    }
+    const {c, w, h} = fitCanvas(sweep);
+    const {curve, xMin, xMax, yMin, yMax, transform, axis, xTitle, xTicks, yTicks} = sweepModel;
+    const box = {left: 42, right: w - 17, top: 23, bottom: h - 32};
+    const scaledX = transform(xMin);
+    const xRange = transform(xMax) - scaledX;
+    const scaledY = transform(yMin);
+    const yRange = transform(yMax) - scaledY;
+    const x = value => box.left + (transform(value) - scaledX) * (box.right - box.left) / xRange;
+    const y = value => box.bottom - (transform(value) - scaledY) * (box.bottom - box.top) / yRange;
+    axes(c, box, xTicks.map(value => ({at: x(value), text: value.toFixed(axis ? 2 : 1)})),
+      yTicks.map(value => ({at: y(value), text: Number((100 * value).toFixed(3)).toString()})),
+      xTitle, axis ? "反射率 R / %（對數軸）" : "反射率 R / %");
+    clipPlot(c, box);
+    for (const weak of axis ? [true, false] : [false]) {
+      c.beginPath();
+      curve.forEach((value, i) => {
+        const px = x(value.x);
+        const py = y(weak ? value.weak : value.R);
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      });
+      c.strokeStyle = weak ? "#788d85" : "#253f49";
+      c.lineWidth = weak ? 1.2 : 2;
+      c.setLineDash(weak ? [5, 4] : []);
+      c.stroke();
+    }
+    c.setLineDash([]);
+    for (const entry of scanned?.points ?? []) {
+      if (axis && entry.axis !== axis) continue;
+      const value = axis === "frequency" ? Phonon.omega(entry.q0) : entry.delta;
+      for (const index of [1, 2]) point(c, x(value), y(entry.rows[index].R), index);
+    }
+    if (!axis && result && (!scanned || (scanned.settings.q0 === run.q0 && scanned.settings.width === run.width))) {
+      for (const index of [1, 2]) point(c, x(run.delta), y(result[index].R), index);
+    }
+    c.restore();
+  }
+
+  function percentage(value) {
+    return (100 * value).toFixed(2);
+  }
+
+  function signed(value) {
+    if (value === null) return "—";
+    return (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(3);
+  }
+
+  function smallError(value) {
+    return value < 0.001 ? "<0.001" : value.toFixed(3);
+  }
+
+  function renderResultTable(target, keys) {
+    const body = $(target);
+    const table = body.parentElement;
+    table.dataset.ready = Boolean(result);
+    body.replaceChildren();
+    names.forEach((name, i) => {
+      const row = body.insertRow();
+      const header = document.createElement("th");
+      header.scope = "row";
+      header.className = "case-" + i;
+      header.textContent = name;
+      row.append(header);
+      const item = result?.[i];
+      for (const key of keys) {
+        const cell = row.insertCell();
+        if (!item) {
+          cell.textContent = "—";
+          continue;
+        }
+        const format = key === "R" || key === "T" ? percentage : signed;
+        const predicted = key === "delayR" ? (item.eta === 0 ? null : item.theory.delay)
+          : key === "delayT" ? item.theory.delay : item.theory[key];
+        const datum = document.createElement("span");
+        datum.dataset.key = key;
+        if (item[key] !== null) datum.dataset.value = item[key];
+        datum.textContent = format(item[key]);
+        cell.append(datum);
+        const theory = document.createElement("span");
+        theory.className = "theory-value";
+        theory.textContent = "解 " + format(predicted);
+        cell.append(theory);
+      }
+    });
+  }
+
+  function outcome(rows) {
+    const max = fn => Math.max(...rows.map(fn));
+    const drift = max(item => item.maxDrift);
+    const boundary = max(item => item.maxEdge);
+    const near = max(item => item.near);
+    const energyError = max(item => Math.max(Math.abs(item.R - item.theory.R), Math.abs(item.T - item.theory.T)));
+    const phaseError = max(item => Math.max(
+      Math.abs(Phonon.wrapPhase(item.phaseT - item.theory.phaseT)),
+      item.phaseR === null ? 0 : Math.abs(Phonon.wrapPhase(item.phaseR - item.theory.phaseR))
+    ));
+    const delayError = max(item => Math.max(Math.abs(item.delayT - item.theory.delay),
+      item.delayR === null ? 0 : Math.abs(item.delayR - item.theory.delay)));
+    const sumError = max(item => Math.abs(1 - item.R - item.T));
+    const separated = near < 0.002 && boundary < 0.0005;
+    return {drift, energyError, phaseError, delayError, sumError, separated,
+      passed: separated && drift < 0.001 && energyError < 0.01 && phaseError < 0.05
+        && sumError < 0.003 && delayError < 0.10};
+  }
+
+  function renderResults() {
+    renderResultTable("result-body", ["R", "T", "phaseR", "phaseT"]);
+    renderResultTable("delay-body", ["delayR", "delayT"]);
+    if (!result) {
+      $("quality").textContent = "波包分離後顯示數值與能量檢查。";
+      $("quality").dataset.passed = "";
+      $("result-note").textContent = "每格上列為數值量測，下列為解析值。";
+      return;
+    }
+    const check = outcome(result);
+    $("quality").dataset.passed = check.passed;
+    $("quality").textContent = (check.passed ? "通過" : "需檢查")
+      + " · 能量最大漂移 " + (100 * check.drift).toFixed(3) + "%"
+      + " · R + T 最大偏離 " + smallError(100 * check.sumError) + " 個百分點";
+    $("result-note").textContent = "相對解析解的最大誤差為 "
+      + smallError(100 * check.energyError) + " 個百分點、" + smallError(check.phaseError)
+      + " rad 及 " + smallError(check.delayError) + " t₀。— 表示反射訊號不足。"
+      + (check.separated ? "" : " 中央或邊界殘能過大，請改用窄頻波包重新量測。");
+  }
+
+  function renderExperiment() {
+    drawLattice();
+    drawTrace();
+    const time = run.time;
+    const {launch, groupVelocity, probe} = run.config;
+    const state = result ? "量測完成" : time === 0 ? "準備入射"
+      : time < (launch - probe) / groupVelocity ? "波包入射"
+      : time < (launch + probe) / groupVelocity ? "散射與分離" : "探針取樣";
+    $("clock").value = "t/t₀ " + time.toFixed(1);
+    if ($("stage-status").textContent !== state) $("stage-status").textContent = state;
+  }
+
+  function finishRun() {
+    playback = "idle";
+    lastFrame = null;
+    result = Phonon.measure(run);
+    renderResults();
+    drawSweep();
+    refreshButtons();
+  }
+
+  function runWithinBudget(activeRun, deadline) {
+    do {
+      activeRun.advance(48);
+    } while (!activeRun.done && performance.now() < deadline);
+  }
+
+  function queueFrame() {
+    if (!framePending) {
+      framePending = true;
+      requestAnimationFrame(frame);
+    }
+  }
+
+  function frame(now) {
+    framePending = false;
+    if (playback === "play") {
+      const seconds = lastFrame === null ? 1 / 60 : Math.min((now - lastFrame) / 1000, 0.03);
+      run.advance(Math.max(1, Math.round(110 * seconds / run.config.dt)));
+      lastFrame = now;
+    } else if (playback === "fast") {
+      runWithinBudget(run, performance.now() + 9);
+    }
+    if (run.done && !result) finishRun();
+    if (scanActive) nextScanFrame();
+    renderExperiment();
+    if (playback === "idle" || scanActive) drawSweep();
+    if (playback !== "idle" || scanActive) queueFrame();
+  }
+
+  function scanConfigurations(mode, config) {
+    if (mode === "wave") {
+      return [
+        ...[.18, .24, .31, .40].map(q0 => ({q0, width: .018, delta: .6, axis: "frequency"})),
+        ...[.16, .25, .40, .65, .82].map(delta => ({q0: .24, width: .018, delta, axis: "mass"})),
+      ];
+    }
+    return [0, .15, .30, .45, .60, .75, .90].map(delta => ({...config, delta}));
+  }
+
+  function startSweep(mode) {
+    playback = "idle";
+    lastFrame = null;
+    const config = settings();
+    scanned = {mode, axis: "frequency", settings: config,
+      configs: scanConfigurations(mode, config), points: [], activeRun: null};
+    scanActive = true;
+    $("scan-heading").textContent = mode === "mass" ? "質量差掃描" : "長波極限";
+    $("weak-axis").hidden = mode !== "wave";
+    $("weak-frequency").setAttribute("aria-pressed", "true");
+    $("weak-mass").setAttribute("aria-pressed", "false");
+    $("sweep-legend").firstElementChild.textContent = mode === "mass" ? "實線　解析" : "實線　解析　　虛線　低頻近似";
+    $("scan-status").textContent = "正在量測第 1 組，共 " + scanned.configs.length + " 組。";
+    refreshButtons();
+    queueFrame();
+  }
+
+  function fittedWaveSlope(entries, axis) {
+    const pairs = entries.filter(entry => entry.axis === axis).map(({q0, delta, rows}) => ({
+      x: Math.log(axis === "frequency" ? Phonon.omega(q0) : delta),
+      y: Math.log((rows[1].R + rows[2].R) / 2),
+    }));
+    const meanX = pairs.reduce((sum, pair) => sum + pair.x, 0) / pairs.length;
+    const meanY = pairs.reduce((sum, pair) => sum + pair.y, 0) / pairs.length;
+    const variance = pairs.reduce((sum, pair) => sum + (pair.x - meanX) ** 2, 0);
+    return pairs.reduce((sum, pair) => sum + (pair.x - meanX) * (pair.y - meanY), 0) / variance;
+  }
+
+  function nextScanFrame() {
+    const completed = scanned.points.length;
+    if (!scanned.activeRun) scanned.activeRun = Phonon.createRun(scanned.configs[completed]);
+    runWithinBudget(scanned.activeRun, performance.now() + 8);
+    if (!scanned.activeRun.done) return;
+    const {q0, delta, width} = scanned.activeRun;
+    scanned.points.push({q0, delta, width, axis: scanned.configs[completed].axis,
+      rows: Phonon.measure(scanned.activeRun)});
+    scanned.activeRun = null;
+    if (scanned.points.length === scanned.configs.length) {
+      scanActive = false;
+      const errors = scanned.points.map(entry => outcome(entry.rows));
+      const worstError = Math.max(...errors.map(entry => entry.energyError));
+      const asymmetry = Math.max(...scanned.points.map(({rows}) => Math.abs(rows[1].R - rows[2].R)));
+      const summary = scanned.mode === "wave"
+        ? "實測 log R 對 log ω₀ 的斜率 " + fittedWaveSlope(scanned.points, "frequency").toFixed(3)
+          + "，對 log δ 為 " + fittedWaveSlope(scanned.points, "mass").toFixed(3) + "。長波預測均為 2。"
+        : "固定 k₀a = " + q0.toFixed(2) + "。重、輕雜質的 R 最大相差 "
+          + smallError(100 * asymmetry) + " 個百分點。";
+      $("scan-status").textContent = (errors.every(entry => entry.passed) ? "掃描完成。 " : "掃描完成，部分量測需檢查。 ")
+        + summary + "與頻譜加權解析值最多差 " + smallError(100 * worstError) + " 個百分點。";
+    } else {
+      $("scan-status").textContent = "正在量測第 " + (scanned.points.length + 1)
+        + " 組，共 " + scanned.configs.length + " 組。";
+    }
+    refreshButtons();
+  }
+
+  function exportScan() {
+    if (!scanned?.points.length) return;
+    const columns = ["scan", "scan_axis", "k0a", "sigma_ka", "delta", "deltaM_over_M", "R", "T", "R_theory", "T_theory",
+      "R_error", "T_error", "phi_r_rad", "phi_r_theory_rad", "phi_t_rad", "phi_t_theory_rad",
+      "delay_r_t0", "delay_t_t0", "delay_theory_t0", "near_energy_fraction", "max_energy_drift", "max_edge_energy_fraction"];
+    const rows = scanned.points.flatMap(({q0, width, delta, axis, rows: items}) => items.map(item => [
+      scanned.mode, axis ?? "mass", q0, width, delta, item.eta, item.R, item.T, item.theory.R, item.theory.T,
+      item.R - item.theory.R, item.T - item.theory.T, item.phaseR, item.theory.phaseR,
+      item.phaseT, item.theory.phaseT, item.delayR, item.delayT, item.theory.delay, item.near, item.maxDrift, item.maxEdge,
+    ]));
+    const csv = [columns, ...rows].map(row => row.join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "phonon-" + scanned.mode + "-scan.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  for (const rail of rails) rail.addEventListener("input", resetRun);
+  $("reset").addEventListener("click", resetRun);
+  $("play").addEventListener("click", () => {
+    if (run.done) resetRun();
+    playback = playback === "idle" ? "play" : "idle";
+    lastFrame = null;
+    refreshButtons();
+    queueFrame();
+  });
+  $("finish").addEventListener("click", () => {
+    playback = "fast";
+    refreshButtons();
+    queueFrame();
+  });
+  $("step").addEventListener("click", () => {
+    run.advance(Math.round(8 / run.config.dt));
+    queueFrame();
+  });
+  for (const [id, reflected] of [["trace-reflect", true], ["trace-transmit", false]]) {
+    $(id).addEventListener("click", () => {
+      showReflection = reflected;
+      $("trace-reflect").setAttribute("aria-pressed", reflected);
+      $("trace-transmit").setAttribute("aria-pressed", !reflected);
+      $("trace-caption").textContent = reflected
+        ? "左探針已扣除無雜質組的入射訊號，留下往左傳播的反射波包。"
+        : "右探針記錄透射訊號，無雜質組提供相位與到達時間的基準。";
+      queueFrame();
+    });
+  }
+  $("trace-envelope").addEventListener("click", () => {
+    showEnvelope = !showEnvelope;
+    $("trace-envelope").setAttribute("aria-pressed", showEnvelope);
+    queueFrame();
+  });
+  $("trace-zoom").addEventListener("click", () => {
+    zoomTrace = !zoomTrace;
+    $("trace-zoom").setAttribute("aria-pressed", zoomTrace);
+    queueFrame();
+  });
+  for (const axis of ["frequency", "mass"]) {
+    $("weak-" + axis).addEventListener("click", () => {
+      if (scanned?.mode !== "wave") return;
+      scanned.axis = axis;
+      sweepSource = null;
+      $("weak-frequency").setAttribute("aria-pressed", axis === "frequency");
+      $("weak-mass").setAttribute("aria-pressed", axis === "mass");
+      queueFrame();
+    });
+  }
+  $("scan-mass").addEventListener("click", () => startSweep("mass"));
+  $("scan-wave").addEventListener("click", () => startSweep("wave"));
+  $("scan-cancel").addEventListener("click", () => {
+    scanActive = false;
+    scanned.activeRun = null;
+    $("scan-status").textContent = "已停止掃描。保留 " + scanned.points.length + " 組完成的量測。";
+    refreshButtons();
+    queueFrame();
+  });
+  $("export").addEventListener("click", exportScan);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && playback === "play") {
+      playback = "idle";
+      lastFrame = null;
+      refreshButtons();
+    }
+  });
+
+  resetRun();
+  const resize = new ResizeObserver(queueFrame);
+  for (const canvas of [lattice, trace, sweep]) resize.observe(canvas);
+})();
+</script>
+</body>
+</html>
