@@ -81,8 +81,32 @@ async function exportCsv(page, filename, rows) {
   return csv;
 }
 
-test('offline desktop guide connects lattice positions, scattering results, and both scans', async () => {
+test('offline desktop links the theory diagram to the scattering guide, results, and both scans', async () => {
   await withOfflinePage({width: 1440, height: 1015}, async page => {
+    const theoryWave = page.locator('#mode-wave');
+    await page.waitForFunction(() => {
+      const canvas = document.getElementById('mode-wave');
+      const alpha = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      return alpha.some((value, index) => index % 4 === 3 && value > 0);
+    });
+    const singleMode = await theoryWave.evaluate(canvas => canvas.toDataURL());
+    await page.locator('#mode-packet').click();
+    assert.equal(await page.locator('#mode-packet').getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator('#mode-caption').textContent(), /振幅包絡/);
+    await page.waitForFunction(image => document.getElementById('mode-wave').toDataURL() !== image, singleMode);
+    await page.locator('#mode-q').fill('1.25');
+    assert.equal(await page.locator('#mode-omega').textContent(), (2 * Math.sin(1.25 / 2)).toFixed(3));
+    assert.equal(await page.locator('#mode-group-speed').textContent(), Math.cos(1.25 / 2).toFixed(3));
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const packetAtRest = await theoryWave.evaluate(canvas => canvas.toDataURL());
+    await page.locator('#mode-play').click();
+    assert.equal(await page.locator('#mode-play').getAttribute('aria-pressed'), 'true');
+    await page.waitForFunction(image => document.getElementById('mode-wave').toDataURL() !== image, packetAtRest);
+    await page.locator('#mode-apply').click();
+    assert.equal(await page.locator('#wave-value').textContent(), '1.25');
+    assert.equal(await page.locator('#mode-play').getAttribute('aria-pressed'), 'false');
+    await page.locator('#wave-number').fill('1.8');
+
     const clock = page.locator('#clock');
     await page.locator('#step').click();
     await page.waitForFunction(() => document.querySelector('#clock').value === 't/t₀ 8.0');
@@ -167,6 +191,9 @@ test('offline desktop guide connects lattice positions, scattering results, and 
 
 test('375 px offline view runs changed settings and resets without horizontal overflow', async () => {
   await withOfflinePage({width: 375, height: 812}, async page => {
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.locator('#mode-packet').click();
+    assert.equal(await page.locator('#mode-packet').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     await page.locator('#wave-number').fill('2.25');
     assert.equal(await page.locator('#wave-value').textContent(), '2.25');

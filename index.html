@@ -112,6 +112,48 @@
   .route-out-left { color: var(--reflect); grid-column: 1; grid-row: 2; }
   .route-out-right { color: var(--transmit); grid-column: 3; grid-row: 2; }
   .route-arrow { font-size: 1.05rem; line-height: .85; }
+  .foundation { margin: 0 0 20px; }
+  .foundation-heading { margin-bottom: 10px; }
+  .foundation-heading p { margin-top: 5px; color: var(--muted); font-size: .9rem; }
+  .foundation-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr); gap: 12px; }
+  .mode-lab { background: #142731; color: #eef5f3; border: 1px solid #263b44; border-radius: var(--radius); padding: 15px; min-width: 0; }
+  .mode-lab .heading-row h3 { font-size: 1rem; }
+  .mode-lab .switches button {
+    background: #203944;
+    color: #edf6f1;
+    border-color: #55707a;
+    padding-inline: 9px;
+  }
+  .mode-lab .switches button:hover { background: #32525e; color: #fff; }
+  .mode-lab .switches button[aria-pressed="true"] { background: #d6eee3; color: #173f35; border-color: #b9decf; }
+  .mode-lab :focus-visible { outline-color: #9be6cc; }
+  .mode-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 9px; }
+  .mode-controls label { font-size: .8rem; font-weight: 670; }
+  .mode-controls output { font: .83rem var(--number-font); color: #a8e6ce; }
+  #mode-q { accent-color: #80d9b7; }
+  .mode-canvases { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .95fr); gap: 10px; margin: 8px 0 0; }
+  .mode-canvases canvas { background: #101f29; border: 1px solid #385360; border-radius: 8px; min-width: 0; height: 173px; }
+  .mode-label { color: #c1d2da; font-size: .79rem; margin-top: 7px; min-height: 2.4em; }
+  .mode-readings { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin: 8px 0; }
+  .mode-readings div { border: 1px solid #405965; border-radius: 7px; padding: 5px 7px; }
+  .mode-readings dt { font-size: .71rem; font-weight: 620; color: #bdcfd5; }
+  .mode-readings dd { margin: 2px 0 0; font: .83rem var(--number-font); color: #e9f2ef; }
+  .mode-readings div:last-child dd { color: #ffc58f; }
+  .mode-next { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  .mode-next button { border-color: #6aa493; }
+  .mode-next small { font-size: .73rem; color: #c1d2da; }
+  .principles { display: grid; align-content: start; gap: 10px; padding: 12px 14px; }
+  .principles article { min-width: 0; }
+  .principles article + article { padding-top: 8px; border-top: 1px solid var(--line); }
+  .principles h3 { font-size: .91rem; }
+  .principles p { margin-top: 4px; font-size: .81rem; color: #435b63; }
+  .principles .formula { display: block; margin-top: 5px; padding: 3px 5px; font-size: .88rem; color: #294c44; background: #eef3ec; border-radius: 5px; }
+  .principles .formula math { font-size: .95rem; }
+  .levels { margin: 6px 0 0; max-width: 295px; padding: 4px 7px; border: 1px solid #d6e1d9; border-radius: 6px; color: #35554b; font-size: .72rem; }
+  .level { display: flex; justify-content: space-between; gap: 7px; border-bottom: 1px solid #9fb9ad; padding-bottom: 2px; }
+  .levels small { display: block; color: #88431d; padding: 2px 0; }
+  .scatter-bridge { padding: 7px 2px 0; color: var(--muted); font-size: .79rem; }
+  .scatter-bridge strong { color: var(--ink); }
   .guide { margin-bottom: 17px; }
   .guide ol { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; list-style: none; margin: 0; padding: 0; width: 100%; }
   .guide li { display: flex; min-width: 0; }
@@ -302,6 +344,9 @@
     .stage, .parameters { padding-inline: 12px; }
     .results-grid { gap: 11px; }
     .result-panel, .trace-panel { padding-inline: 12px; }
+    .foundation-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .principles { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .principles article + article { padding: 0 0 0 9px; border-top: 0; border-left: 1px solid var(--line); }
   }
   @media (max-width: 690px) {
     .wrap { width: calc(100% - 26px); }
@@ -319,6 +364,16 @@
     .guide-step > span:first-child { width: 22px; height: 22px; font-size: .68rem; }
     .guide-step small { display: none; }
     .guide { margin-bottom: 12px; }
+    .foundation { margin-bottom: 15px; }
+    .mode-lab { padding: 11px; }
+    .mode-canvases { grid-template-columns: minmax(0,1fr); gap: 6px; }
+    .mode-canvases canvas { height: 154px; }
+    .mode-canvases canvas:last-child { height: 127px; }
+    .mode-controls { gap: 7px; }
+    .mode-controls .switches button { padding-inline: 6px; }
+    .principles { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .principles article + article { padding: 7px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    .mode-readings dt { font-size: .69rem; }
     .experiment, .results-grid, .sweep-panel, .theory-panel { grid-template-columns: minmax(0, 1fr); }
     #lattice-plot { height: 262px; }
     #atom-plot { height: 132px; }
@@ -340,7 +395,7 @@
 <header class="masthead">
   <div class="wrap masthead-inner">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>聲子散射實驗室</div>
-    <nav aria-label="頁面區段"><a href="#experiment">實驗</a><a href="#measurements">讀結果</a><a href="#theory">解析解</a></nav>
+    <nav aria-label="頁面區段"><a href="#foundation">理論</a><a href="#experiment">實驗</a><a href="#measurements">結果</a><a href="#theory">推導</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -357,6 +412,67 @@
       <span class="route-out-right">透射 <i>T</i> <span class="route-arrow" aria-hidden="true">⟶</span></span>
     </figure>
   </div>
+
+  <section class="foundation" id="foundation" aria-labelledby="foundation-heading">
+    <div class="foundation-heading">
+      <h2 id="foundation-heading">從原子振動到聲子</h2>
+      <p>先找出原子鏈能怎麼一起振動，再看「一個聲子」對應哪個模態的能量變化。</p>
+    </div>
+    <div class="foundation-grid">
+      <div class="mode-lab">
+        <div class="heading-row">
+          <h3>同一條晶格的兩種波形</h3>
+          <div class="switches" role="group" aria-label="理論波形">
+            <button id="mode-single" aria-pressed="true">單一簡正模態</button>
+            <button id="mode-packet" aria-pressed="false">疊成波包</button>
+          </div>
+        </div>
+        <div class="mode-controls">
+          <label for="mode-q">波數 <i>ka</i> <output id="mode-q-value" for="mode-q">1.80</output>
+            <input id="mode-q" type="range" min="0.45" max="2.45" step="0.01" value="1.80" aria-describedby="mode-caption">
+          </label>
+          <div class="switches" role="group" aria-label="理論圖播放"><button id="mode-play" aria-pressed="false">播放</button><button id="mode-rewind" type="button">重置</button></div>
+        </div>
+        <figure class="mode-canvases" aria-describedby="mode-caption">
+          <canvas id="mode-wave" role="img" aria-label="各格點的水平位移與框選格點的原子彈簧圖"></canvas>
+          <canvas id="mode-band" role="img" aria-label="單原子鏈的色散關係。圓點標示當前波數，切線斜率對應群速度。"></canvas>
+        </figure>
+        <p class="mode-label" id="mode-caption" aria-live="polite">單一模態延展在整條鏈上。播放時，波峰向右移動，各原子在自己的平衡位置附近水平振動。</p>
+        <dl class="mode-readings">
+          <div><dt>角頻率 ω<i>t</i>₀</dt><dd><output id="mode-omega" aria-live="off"></output></dd></div>
+          <div><dt>相速度 <i>v</i><sub>p</sub><i>t</i>₀/<i>a</i></dt><dd><output id="mode-phase-speed" aria-live="off"></output></dd></div>
+          <div><dt>群速度 <i>v</i><sub>g</sub><i>t</i>₀/<i>a</i></dt><dd><output id="mode-group-speed" aria-live="off"></output></dd></div>
+        </dl>
+        <div class="mode-next">
+          <button id="mode-apply" class="primary" type="button">帶入這個波數，開始散射實驗 ↓</button>
+          <small id="mode-width-note">原子鏈近景將水平位移放大 3 倍。</small>
+        </div>
+      </div>
+      <div class="panel principles">
+        <article>
+          <h3>彈簧力決定簡正模態</h3>
+          <p>相鄰彈簧的伸縮差決定原子加速度。在一個行波模態中，各格點以同一角頻率 ω 振動，相鄰格點相差 <i>ka</i> 的相位。</p>
+          <div class="formula" aria-label="原子質量乘以加速度等於彈簧常數乘以相鄰位移之和減兩倍本點位移"><i>M</i>ü<sub>n</sub> = <i>K</i>(<i>u</i><sub>n+1</sub> + <i>u</i><sub>n−1</sub> − 2<i>u</i><sub>n</sub>)</div>
+          <p>代入 <i>u</i><sub>n</sub> = <i>A</i> cos(<i>kna</i> − ω<i>t</i>)，得到圖上的正波數色散曲線 ω<i>t</i>₀ = 2 sin(<i>ka</i>/2)。</p>
+        </article>
+        <article>
+          <h3>量子化後，增加一級就是一個聲子</h3>
+          <p>每個簡正模態相當於一個獨立的諧振子。量子化後，占據數為 <i>N</i> 的模態能量是 (<i>N</i> + 1/2)ℏω。聲子是這種集體振動中的量子，也就是一種準粒子。</p>
+          <div class="levels" aria-label="同一模態的能階。零個聲子為二分之一ℏω，一個聲子為二分之三ℏω。">
+            <div class="level"><span>1 個聲子</span><span>3ℏω/2</span></div>
+            <small>↑ 增加一個聲子的能量為 ℏω</small>
+            <div class="level"><span>0 個聲子</span><span>ℏω/2 · 零點能</span></div>
+          </div>
+          <p>能階中的 ω 就是色散圖上選到的角頻率。換一個波數時，能階的間隔也會改變。</p>
+        </article>
+        <article>
+          <h3>一束相近的波數把振動集中成波包</h3>
+          <p>相近的模態在一段晶格內同相疊加，形成局部的振動。看波峰時讀相速度 <i>v</i><sub>p</sub> = ω/<i>k</i>，追蹤虛線包絡時讀群速度 <i>v</i><sub>g</sub> = dω/d<i>k</i>。把波數往右拉，切線變平，包絡移動也變慢。</p>
+        </article>
+      </div>
+    </div>
+    <p class="scatter-bridge"><strong>接到雜質散射。</strong> 中央原子換成 <i>M</i> + Δ<i>M</i> 後，同樣的彈簧力會產生不同的加速度。散射是彈性的，同一頻率的成分可向左反射或向右透射。下方模擬用古典位移呈現這個過程，能量條加總原子的動能與彈簧位能。 <a href="https://www-thphys.physics.ox.ac.uk/people/SteveSimon/texmlhtml/LectureNotes.html">固態物理講義 §8</a></p>
+  </section>
 
   <nav class="guide" aria-label="實驗導覽">
     <ol>
@@ -828,6 +944,7 @@ const Phonon = (() => {
   const mono = 'ui-monospace, "SFMono-Regular", Consolas, monospace';
   const rails = [$("wave-number"), $("mass-difference"), $("bandwidth")];
   const [lattice, atoms, trace, sweep] = ["lattice-plot", "atom-plot", "trace-plot", "sweep-plot"].map($);
+  const [modeWave, modeBand] = ["mode-wave", "mode-band"].map($);
   const guideButtons = ["guide-start", "guide-impact", "guide-result"].map($);
   const caseButtons = [...document.querySelectorAll("[data-atom-case]")];
   const regionButtons = [...document.querySelectorAll("[data-atom-view]")];
@@ -848,6 +965,9 @@ const Phonon = (() => {
   let atomView = "packet";
   let lastFrame = null;
   let framePending = false;
+  const modeDemo = {q: 1.8, packet: false, time: 0, playing: false, frame: null, previous: null};
+  const tutorialGreen = "#89e4c5";
+  const tutorialAmber = "#ffc390";
 
   function settings() {
     return {q0: Number(rails[0].value), delta: Number(rails[1].value), width: Number(rails[2].value)};
@@ -883,6 +1003,7 @@ const Phonon = (() => {
     $("guide-start").disabled = scanActive;
     $("guide-impact").disabled = scanActive || (playback === "fast" && impactStep !== null);
     $("guide-result").disabled = scanActive || (playback === "fast" && revealResult);
+    $("mode-apply").disabled = scanActive;
     $("atom-slow").disabled = scanActive || run.done || playback === "fast";
     $("atom-step").disabled = scanActive || run.done || playback !== "idle";
     const slowPlaying = slowMotion && playback === "play";
@@ -1055,6 +1176,195 @@ const Phonon = (() => {
     line(c, from, y, to, y, color);
     line(c, to - direction * 3, y - 2.2, to, y, color);
     line(c, to - direction * 3, y + 2.2, to, y, color);
+  }
+
+  function modeReadings() {
+    const omega = Phonon.omega(modeDemo.q);
+    return {omega, phaseSpeed: omega / modeDemo.q, groupSpeed: Math.cos(modeDemo.q / 2)};
+  }
+
+  function setModePlaying(playing) {
+    modeDemo.playing = playing;
+    modeDemo.previous = null;
+    $("mode-play").setAttribute("aria-pressed", playing);
+    $("mode-play").textContent = playing ? "暫停" : "播放";
+    queueModeFrame();
+  }
+
+  function restartMode() {
+    modeDemo.time = 0;
+    setModePlaying(false);
+  }
+
+  function setModeView(packet) {
+    modeDemo.packet = packet;
+    $("mode-single").setAttribute("aria-pressed", !packet);
+    $("mode-packet").setAttribute("aria-pressed", packet);
+    $("mode-caption").textContent = packet
+      ? "實線是波包的位移，橘色虛線是振幅包絡。播放後比較實線波峰和包絡中心的移動。色散圖的淡色帶標出中心波數兩側各一個振幅譜標準差。"
+      : "單一模態延展在整條鏈上。播放時，各格點以同一頻率水平振動，波峰以相速度向右移動。色散圖上的切線斜率可預測這個波數附近的波包速度。";
+    $("mode-width-note").textContent = packet
+      ? "示意圖使用較寬的波數譜。帶入實驗的是中心波數。"
+      : "原子鏈近景將水平位移放大 3 倍。";
+    restartMode();
+  }
+
+  function updateModeReadings() {
+    const {omega, phaseSpeed, groupSpeed} = modeReadings();
+    $("mode-q-value").value = modeDemo.q.toFixed(2);
+    $("mode-omega").value = omega.toFixed(3);
+    $("mode-phase-speed").value = phaseSpeed.toFixed(3);
+    $("mode-group-speed").value = groupSpeed.toFixed(3);
+  }
+
+  function demoSpectrumWidth(q) {
+    return Math.min(.16, q / 5, (Math.PI - q) / 5);
+  }
+
+  function modeSamples() {
+    const {q, packet, time} = modeDemo;
+    const launch = packet ? 12 : 0;
+    const modes = packet ? Phonon.spectrum(q, demoSpectrumWidth(q), 48)
+      : [{q, amplitude: 1, frequency: Phonon.omega(q)}];
+    const total = modes.reduce((sum, item) => sum + item.amplitude, 0);
+    const samples = [];
+    for (let n = -21; n <= 21; n++) {
+      let real = 0;
+      let imaginary = 0;
+      for (const {q: k, amplitude, frequency} of modes) {
+        const phase = k * (n + launch) - frequency * time;
+        real += amplitude * Math.cos(phase);
+        imaginary += amplitude * Math.sin(phase);
+      }
+      samples.push({n, shift: .075 * real / total, envelope: .075 * Math.hypot(real, imaginary) / total});
+    }
+    return samples;
+  }
+
+  function drawModeWave() {
+    const {c, w, h} = fitCanvas(modeWave);
+    if (w < 100) return;
+    const samples = modeSamples();
+    const {groupSpeed} = modeReadings();
+    const center = modeDemo.packet ? Math.round(-12 + modeDemo.time * groupSpeed) : 0;
+    const left = 22;
+    const axis = h * .34;
+    const atomRow = h * .79;
+    const x = n => left + (n + 21) * (w - 2 * left) / 42;
+    const y = value => axis - (h * 2.6) * value;
+    label(c, "格點位移 / a", 8, 12, {color: "#d2e1e7", size: 11});
+    label(c, modeDemo.packet ? "虛線＝包絡" : "單一波數", w - 8, 12, {
+      color: modeDemo.packet ? tutorialAmber : "#aec6ce", align: "right", size: 11,
+    });
+    c.fillStyle = "#24424b";
+    c.fillRect(x(center - 5), 24, x(center + 5) - x(center - 5), h * .43);
+    line(c, left, axis, w - left, axis, "#597480");
+    const path = (getValue, stroke, dash = []) => {
+      c.strokeStyle = stroke;
+      c.lineWidth = 1.25;
+      c.setLineDash(dash);
+      c.beginPath();
+      samples.forEach((sample, index) => {
+        const px = x(sample.n);
+        const py = y(getValue(sample));
+        if (index === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      });
+      c.stroke();
+      c.setLineDash([]);
+    };
+    if (modeDemo.packet) {
+      path(sample => sample.envelope, tutorialAmber, [4, 3]);
+      path(sample => -sample.envelope, tutorialAmber, [4, 3]);
+      line(c, x(center), 24, x(center), h * .55, "#a16e49");
+    }
+    path(sample => sample.shift, tutorialGreen);
+    for (const sample of samples) circle(c, x(sample.n), y(sample.shift), 1.35, tutorialGreen);
+    label(c, "框選格點的原子鏈", 8, h * .61, {color: "#d2e1e7", size: 11});
+    const neighbors = samples.slice(center + 16, center + 27);
+    const spacing = (w - 2 * left) / 10;
+    const position = (sample, i) => left + spacing * (i + 3 * sample.shift);
+    const radius = Math.min(4.5, spacing / 5);
+    neighbors.forEach((sample, i) => {
+      const anchor = left + i * spacing;
+      const moving = position(sample, i);
+      if (i > 0) spring(c, position(neighbors[i - 1], i - 1) + radius, moving - radius, atomRow);
+      line(c, anchor, atomRow + 6, anchor, atomRow + 10, "#77939e");
+      if (i === 0 || i === 5 || i === 10) {
+        label(c, String(sample.n), anchor, h - 8, {color: "#b1c6ce", align: "center", numbers: true, size: 10});
+      }
+      displacementArrow(c, anchor, moving, atomRow - 7, "#c8e1e3");
+      circle(c, moving, atomRow, radius, tutorialGreen);
+    });
+    label(c, "n", w - 6, h - 8, {color: "#b1c6ce", align: "right", numbers: true, size: 10});
+  }
+
+  function drawModeBand() {
+    const {c, w, h} = fitCanvas(modeBand);
+    if (w < 100) return;
+    const {omega, groupSpeed} = modeReadings();
+    const {q, packet} = modeDemo;
+    const left = 27;
+    const right = w - 13;
+    const top = 25;
+    const bottom = h - 26;
+    const x = value => left + value * (right - left) / Math.PI;
+    const y = value => bottom - value * (bottom - top) / 2.14;
+    label(c, "色散 ωt₀", 8, 12, {color: "#d2e1e7", size: 11});
+    label(c, "切線 ↗", w - 8, 12, {color: tutorialAmber, align: "right", size: 11});
+    if (packet) {
+      const width = demoSpectrumWidth(q);
+      c.fillStyle = "#2f5256";
+      c.fillRect(x(q - width), top, x(q + width) - x(q - width), bottom - top);
+    }
+    for (const value of [0, 1, 2]) {
+      line(c, left, y(value), right, y(value), "#3a5865");
+      label(c, String(value), left - 6, y(value), {color: "#aec6ce", align: "right", numbers: true, size: 10});
+    }
+    for (const [value, text] of [[0, "0"], [Math.PI / 2, "π/2"], [Math.PI, "π"]]) {
+      label(c, text, x(value), bottom + 10, {color: "#aec6ce", align: "center", numbers: true, size: 10});
+    }
+    label(c, "ka", right, h - 5, {color: "#aec6ce", align: "right", numbers: true, size: 10});
+    line(c, left, top, left, bottom, "#73909c");
+    c.strokeStyle = tutorialGreen;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const k = Math.PI * i / 64;
+      if (i === 0) c.moveTo(x(k), y(Phonon.omega(k)));
+      else c.lineTo(x(k), y(Phonon.omega(k)));
+    }
+    c.stroke();
+    const tangent = Math.min(.44, q, Math.PI - q);
+    c.setLineDash([4, 3]);
+    line(c, x(q - tangent), y(omega - groupSpeed * tangent), x(q + tangent), y(omega + groupSpeed * tangent), tutorialAmber, 1.35);
+    line(c, x(q), y(omega), x(q), bottom, "#af9276");
+    c.setLineDash([]);
+    circle(c, x(q), y(omega), 3.8, tutorialAmber);
+  }
+
+  function queueModeFrame() {
+    if (modeDemo.frame === null) modeDemo.frame = requestAnimationFrame(modeFrame);
+  }
+
+  function modeFrame(now) {
+    modeDemo.frame = null;
+    if (modeDemo.playing) {
+      const elapsed = modeDemo.previous === null ? 0 : Math.min(.035, (now - modeDemo.previous) / 1000);
+      modeDemo.previous = now;
+      modeDemo.time += 7 * elapsed;
+      if (modeDemo.packet) {
+        const limit = 24 / modeReadings().groupSpeed;
+        if (modeDemo.time >= limit) {
+          modeDemo.time = limit;
+          setModePlaying(false);
+          $("mode-play").textContent = "重播";
+        }
+      }
+    }
+    drawModeWave();
+    drawModeBand();
+    if (modeDemo.playing) queueModeFrame();
   }
 
   function drawAtoms(window) {
@@ -1524,6 +1834,7 @@ const Phonon = (() => {
   }
 
   function showExperiment() {
+    if (modeDemo.playing) setModePlaying(false);
     $("experiment-heading").focus({preventScroll: true});
     $("experiment").scrollIntoView({block: "start"});
   }
@@ -1716,6 +2027,23 @@ const Phonon = (() => {
     resetRun();
   }
 
+  $("mode-single").addEventListener("click", () => setModeView(false));
+  $("mode-packet").addEventListener("click", () => setModeView(true));
+  $("mode-q").addEventListener("input", event => {
+    modeDemo.q = Number(event.target.value);
+    updateModeReadings();
+    restartMode();
+  });
+  $("mode-play").addEventListener("click", () => {
+    if (modeDemo.packet && modeDemo.time >= 24 / modeReadings().groupSpeed) modeDemo.time = 0;
+    setModePlaying(!modeDemo.playing);
+  });
+  $("mode-rewind").addEventListener("click", restartMode);
+  $("mode-apply").addEventListener("click", () => {
+    rails[0].value = modeDemo.q.toFixed(2);
+    rewind();
+    showExperiment();
+  });
   for (const rail of rails) rail.addEventListener("input", rewind);
   $("reset").addEventListener("click", rewind);
   $("prediction").addEventListener("change", () => {
@@ -1810,6 +2138,7 @@ const Phonon = (() => {
   });
   $("export").addEventListener("click", exportScan);
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden && modeDemo.playing) setModePlaying(false);
     if (document.hidden && playback === "play") {
       playback = "idle";
       lastFrame = null;
@@ -1818,8 +2147,12 @@ const Phonon = (() => {
   });
 
   resetRun();
+  updateModeReadings();
+  setModeView(false);
   const resize = new ResizeObserver(queueFrame);
+  const modeResize = new ResizeObserver(queueModeFrame);
   for (const canvas of [lattice, atoms, trace, sweep]) resize.observe(canvas);
+  for (const canvas of [modeWave, modeBand]) modeResize.observe(canvas);
 })();
 </script>
 </body>
