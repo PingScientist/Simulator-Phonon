@@ -6,6 +6,8 @@
 
 **[線上操作](https://pingscientist.github.io/Simulator-Phonon/)** · **[下載單檔 HTML](https://github.com/PingScientist/Simulator-Phonon/raw/refs/heads/main/index.html)** · **[助教題目 §2.1](Week%2013%20Phonon-20261210/ThermoPhysics_TA_Bonus5.pdf)**
 
+**[專題報告 PDF](https://pingscientist.github.io/Simulator-Phonon/reports/%E8%81%B2%E5%AD%90%E6%95%A3%E5%B0%84-%E5%B0%88%E9%A1%8C%E5%A0%B1%E5%91%8A.pdf)** · [LaTeX 原稿](reports/latex/main.tex) · [圖表數據](reports/latex/data)
+
 下載後用瀏覽器開啟 `index.html`，首次開檔即可離線操作。若瀏覽器顯示 HTML 原始文字，請將檔案另存為 `index.html`。模擬、圖表與公式皆內嵌在同一個檔案。
 
 ![波包抵達中央雜質時的三組位移圖。下方近景把重雜質附近的同一批格點畫成原子和彈簧。](docs/preview.webp)
@@ -72,5 +74,14 @@ node --test tests/browser.test.cjs
 ```
 
 第二行需要 Playwright 與 Chromium。套件安裝在其他位置時，可用 `PLAYWRIGHT_MODULE` 指定目錄。 [測試環境與發版步驟](docs/verification.md)
+
+從儲存庫根目錄執行以下指令，可用 `index.html` 裡的物理核心重跑報告的量測，再用 XeLaTeX 編譯報告。也可以用 `tectonic -X compile main.tex` 取代最後兩行。中文優先使用標楷體，找不到時會改用 Noto Serif CJK TC。
+
+```sh
+node reports/collect.cjs
+cd reports/latex
+xelatex main.tex
+xelatex main.tex
+```
 
 GitHub Pages 從 `main` 根目錄發布，首頁為 `index.html`，空白 `.nojekyll` 提供靜態發布。更新推送後可在 Actions 查看部署結果。 [線上模擬器](https://pingscientist.github.io/Simulator-Phonon/) · [Pages 設定](https://github.com/PingScientist/Simulator-Phonon/settings/pages)

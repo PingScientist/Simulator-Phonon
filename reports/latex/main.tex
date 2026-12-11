@@ -1,0 +1,168 @@
+% !TeX program = xelatex
+\documentclass[a4paper,10pt]{article}
+\usepackage[top=17mm,bottom=17mm,left=17mm,right=17mm,footskip=9mm]{geometry}
+\usepackage{fontspec,xeCJK,amsmath,amssymb,booktabs,pgfplots,hyperref}
+\setmainfont{Times New Roman}
+\IfFontExistsTF{DFKai-SB}{\setCJKmainfont[AutoFakeBold=1.3]{DFKai-SB}}{
+  \IfFileExists{/Library/Fonts/Kaiu.ttf}{\setCJKmainfont[Path=/Library/Fonts/,AutoFakeBold=1.3]{Kaiu.ttf}}{
+    \setCJKmainfont[AutoFakeBold=1.3]{Noto Serif CJK TC}
+  }
+}
+\usetikzlibrary{decorations.pathmorphing}
+\pgfplotsset{compat=1.18}
+\DeclareMathSizes{11}{10.95}{8}{6}
+\DeclareMathSizes{9.5}{9}{7}{5}
+\DeclareMathSizes{8.5}{8}{6}{5}
+\hypersetup{hidelinks,pdftitle={一維晶格的聲子散射模擬報告},pdfauthor={}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1pt}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{plain}
+\newcommand{\sectiontitle}[2]{\par\addvspace{11pt}{\noindent\bfseries\fontsize{12}{16}\selectfont #1、#2\par}\nobreak\vspace{4pt}}
+\newcommand{\captiontext}[1]{\par\vspace{3pt}{\noindent\fontsize{9.5}{13}\selectfont #1\par}}
+\pgfplotsset{report/.style={
+  width=.90\linewidth,height=4.5cm,axis line style={black,thin},tick style={black,thin},
+  tick label style={font=\fontsize{8.5}{10}\selectfont},
+  label style={font=\fontsize{9.5}{11}\selectfont},
+  title style={font=\fontsize{10}{13}\selectfont},
+  legend style={draw=none,font=\fontsize{8.5}{10}\selectfont,cells={anchor=west}},
+  scaled ticks=false
+}}
+\input{data/results}
+
+\begin{document}
+\fontsize{11}{15.2}\selectfont
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\begin{center}
+{\bfseries\fontsize{16}{21}\selectfont 一維晶格的聲子散射模擬報告\par}
+\vspace{5pt}
+熱統計物理一
+\end{center}
+
+\sectiontitle{一}{原子在原位附近振動，什麼在往右走？}
+把一排質量為 \(M\) 的原子用彈簧常數 \(K\) 的彈簧連起來，格距為 \(a\)。\(u_n\) 是第 \(n\) 顆原子離開平衡位置 \(na\) 的位移。發射波包後，原子輪流拉伸與壓縮相鄰彈簧，振動與能量便沿鏈傳遞。以 \(q=ka\)、\(t_0=\sqrt{M/K}\) 記波數與時間尺度。均勻鏈上的運動方程和行波解給出
+\begin{equation}
+ M\ddot u_n=K(u_{n+1}+u_{n-1}-2u_n),\qquad
+ u_n\propto e^{i(qn-\omega t)},\qquad \omega t_0=2\sin(q/2)\quad(0<q<\pi).
+ \label{eq:dispersion}
+\end{equation}
+把一小段相近波數的行波疊起來，會形成有包絡的波包。原子在包絡經過時振動，包絡以群速度 \(v_g=\mathrm{d}\omega/\mathrm{d}k=(a/t_0)\cos(q/2)\) 移動。每個簡正模態量子化後有能階 \(E_N=(N+\tfrac12)\hbar\omega\)，多一個激發就是多一個能量為 \(\hbar\omega\) 的聲子。模擬直接畫出古典原子位移，由同一條色散關係讀出聲子在諧振近似下如何傳播。
+
+\begin{center}
+\begin{tikzpicture}[x=.94cm,y=1cm,>=stealth,font=\fontsize{9.5}{13}\selectfont,
+  spring/.style={decorate,decoration={zigzag,segment length=4pt,amplitude=1.45pt,
+  pre length=3pt,post length=3pt},thin}]
+\foreach \n in {-6,...,5} {
+  \pgfmathtruncatemacro{\nextsite}{\n+1}
+  \draw[spring] (\n,0) -- (\nextsite,0);
+}
+\foreach \n in {-6,...,-1,1,2,...,6} \draw[fill=white] (\n,0) circle[radius=2.7pt];
+\fill (0,0) circle[radius=2.7pt];
+\node[below=3pt] at (0,0) {\(n=0,\ M+\Delta M\)};
+\node[below=3pt] at (-4,0) {\(M\)};
+\node[below=3pt] at (4,0) {\(M\)};
+\draw[->,semithick] (-5.8,1.05) -- (-.38,1.05) node[midway,above] {入射 \((+k,\omega)\)};
+\draw[->,semithick] (-.38,.44) -- (-5.8,.44) node[midway,above] {反射 \((-k,\omega)\)};
+\draw[->,semithick] (.38,.44) -- (5.8,.44) node[midway,above] {透射 \((+k,\omega)\)};
+\end{tikzpicture}
+\end{center}
+\vspace{-7pt}
+\captiontext{\textbf{FIGURE I.} 中央格點換成不同質量，格距和彈簧常數維持相同。箭頭標出同頻行波的方向。}
+
+\sectiontitle{二}{重、輕雜質會反射同樣多的能量嗎？}
+令中央質量為 \(M+\Delta M\)，質量差 \(\eta=\Delta M/M\) [1]。把入射振幅定為 \(1\)，省略共同的 \(e^{-i\omega t}\)，則 \(n\leq0\) 的解是 \(e^{iqn}+r e^{-iqn}\)，\(n\geq0\) 的解是 \(t e^{iqn}\)。兩側共用中央原子，所以 \(u_0=t=1+r\)。把 \(u_{\pm1}\) 代入中央原子的運動方程，並用式~\eqref{eq:dispersion} 化簡，得到
+\begin{equation}
+ \begin{aligned}
+ -(M+\Delta M)\omega^2 t&=K\big(t e^{iq}+e^{-iq}+r e^{iq}-2t\big),\\
+ 2iK\sin q\,r&=-\Delta M\omega^2(1+r),\qquad
+ \alpha=\frac{\Delta M\omega^2}{2K\sin q}=\eta\tan\frac{q}{2}.
+ \end{aligned}
+ \label{eq:matching}
+\end{equation}
+兩側均勻鏈相同，同頻行波的能流大小正比於振幅平方。由式~\eqref{eq:matching} 可得
+\begin{equation}
+ t=\frac{1}{1-i\alpha},\qquad r=\frac{i\alpha}{1-i\alpha},\qquad
+ R=|r|^2=\frac{\alpha^2}{1+\alpha^2},\qquad T=|t|^2=\frac{1}{1+\alpha^2}.
+ \label{eq:coefficients}
+\end{equation}
+重、輕雜質讓附加的慣性項變號。\(R,T\) 只含 \(\alpha^2\)，所以質量差等大時，能量分流相同。相位卻保留了符號。\(\phi_t=\arctan\alpha\)，\(\phi_r=\phi_t+\operatorname{sgn}(\alpha)\pi/2\)（\(\alpha\ne0\)）。弱散射的兩個反射波相位接近相差 \(\pi\)，強散射時兩者都趨近固定端反射 \(r=-1\)。由式~\eqref{eq:dispersion} 換算透射相位對頻率的斜率，得到窄頻波包的群延遲
+\begin{equation}
+ \frac{\tau_t}{t_0}=\frac{1}{t_0}\frac{\mathrm{d}\phi_t}{\mathrm{d}\omega}
+ =\frac{\eta}{2(1+\alpha^2)\cos^3(q/2)} .
+\end{equation}
+因此重雜質的群延遲為正，輕雜質的群延遲為負。同一行波振幅下，長波的頻率低，原子加速度小，雜質造成的額外慣性力也弱。
+
+在長波、弱散射極限，把 \(\tan(q/2)\) 展開到一次，並用 \(\omega\simeq a k/t_0\)，便得到本次要檢查的平方律
+\begin{equation}
+ R\simeq\frac{\eta^2 q^2}{4}\simeq \frac{\eta^2(\omega t_0)^2}{4}.
+ \label{eq:long-wave}
+\end{equation}
+
+\newpage
+\sectiontitle{三}{波包撞到雜質後，從哪裡看出差別？}
+三組同時從左側發射相同的右行波包，取中心波數 \(q_0=1.80\) 與高斯振幅頻寬 \(\sigma_q=0.045\) [2]。波包分離後，加總左右兩側的動能和彈簧位能，各除以入射能量得到 \(R,T\)。解析曲線以入射能譜 \(\omega(q)^2|A(q)|^2\) 加權，\(A(q)\) 為入射位移的頻譜振幅。從左探針扣除無雜質波形可取出反射波，中心頻率的相位再扣掉到雜質的往返傳播相位。透射相位則直接與無雜質的右探針相比。
+
+\noindent\begin{minipage}[t]{.487\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[report,title={(ㄅ)\quad 固定波包，改變中央質量},
+  xmin=-.95,xmax=.95,ymin=-.035,ymax=1.055,
+  xtick={-.9,-.6,-.3,0,.3,.6,.9},ytick={0,.25,.5,.75,1},
+  xlabel={$\eta=\Delta M/M$},ylabel={能量比例},
+  legend style={at={(.5,.43)},anchor=center,legend columns=2}]
+\addplot[black!68,thick,forget plot] table[x=eta,y=R,col sep=comma]{data/mass-theory.csv};
+\addplot[black!68,thick,forget plot] table[x=eta,y=T,col sep=comma]{data/mass-theory.csv};
+\addplot[black,only marks,mark=*,mark size=1.35pt] table[x=eta,y=R,col sep=comma]{data/mass-scan.csv};
+\addlegendentry{\(R\)}
+\addplot[black,only marks,mark=square*,mark size=1.4pt,mark options={fill=white}]
+  table[x=eta,y=T,col sep=comma]{data/mass-scan.csv};
+\addlegendentry{\(T\)}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.487\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[report,title={(ㄆ)\quad 同一支左探針上的反射波},
+  xmin=-12,xmax=12,ymin=-.053,ymax=.071,
+  xtick={-12,-6,0,6,12},ytick={-.04,0,.04},
+  yticklabels={\(-0.04\),\(0\),\(0.04\)},
+  xlabel={$(t-t_{\rm ref})/t_0$},ylabel={\(u/a\)},
+  legend style={at={(.5,.99)},anchor=north,legend columns=2}]
+\addplot[black,semithick,smooth] table[x=time,y=heavy,col sep=comma]{data/reflection.csv};
+\addlegendentry{重雜質}
+\addplot[black!62,dashed,thick,smooth] table[x=time,y=light,col sep=comma]{data/reflection.csv};
+\addlegendentry{輕雜質}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\captiontext{\textbf{FIGURE II.}（ㄅ）點為模擬，實線為解析值。\(R\) 隨 \(|\eta|\) 增加，\(T\) 隨之減少，兩條曲線皆左右對稱。（ㄆ）取 \(|\eta|=0.60\)。以群速度估計反射包絡到達左探針的時間 \(t_{\rm ref}\) 作為橫軸原點。兩組振幅相近，波峰出現在不同時刻。}
+
+\captiontext{\textbf{TABLE I.} 預設波包的三組量測。相位為中心頻率的結果，時間差以無雜質組為基準。}
+\vspace{2pt}
+{\noindent\fontsize{9.5}{13}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+組別 & \(\eta\) & \(R\) (\%) & \(T\) (\%) & \(\phi_r\) (rad) & \(\phi_t\) (rad) & \(\tau_t/t_0\) & \(\Delta\bar t/t_0\)\\
+\midrule
+\MeasuredRows
+\bottomrule
+\end{tabular*}\par}
+\vspace{3pt}
+在 \(|\eta|=0.60\) 時，解析預測的 \(R,T\) 為 \(\TheoreticalR\%\)、\(\TheoreticalT\%\)，相位大小為
+\(\lvert\phi_r\rvert=\TheoreticalPhiR\) rad、\(\lvert\phi_t\rvert=\TheoreticalPhiT\) rad，群延遲大小為 \(\TheoreticalDelay\,t_0\)，都與表中數字吻合。群延遲 \(\tau_t\) 由中心頻率附近的相位斜率量得。整個波包的平均到達時間則從右探針量穿過彈簧的能流 \(J=-\tfrac{K}{2}(u_{n+1}-u_n)(\dot u_{n+1}+\dot u_n)\)，取 \(\bar t=\int tJ\,\mathrm{d}t/\int J\,\mathrm{d}t\)。
+
+提高 \(q_0\) 到 \(2.45\)、\(\sigma_q\) 到 \(0.085\)、\(|\eta|\) 到 \(0.90\) 時，重雜質的 \(\tau_t=\WideHeavyDelay\,t_0\)，但 \(\Delta\bar t=\WideHeavyArrival\,t_0\)。較慢的高頻分量被反射得較多，使透射能量的平均到達時間提前。
+
+\sectiontitle{四}{怎麼檢查 AI 協助寫出的模擬？}
+在圖 II（ㄅ）的全部掃描條件，模擬的 \(R,T\) 與能譜加權解析解的最大差距約為 \(\ScanEnergyError\) 個百分點。另以 \(\sigma_q=0.018\) 做兩組對數迴歸。固定 \(|\eta|=0.60\)，用 \(q_0=0.18\) 到 \(0.40\) 的四點得到頻率斜率 \(\SlopeFrequency\)。固定 \(q_0=0.24\)，用 \(|\eta|=0.16\) 到 \(0.82\) 的五點得到質量差斜率 \(\SlopeMass\)。兩者皆接近式~\eqref{eq:long-wave} 的 \(2\)。
+
+模擬以速度 Verlet 法積分有限固定端鏈，在端點回波抵達前讀值。無雜質組的 \(R\simeq\ControlLeakage\times10^{-8}\)。預設鏈有 \(\Sites\) 個格點，步長 \(\StepSize\,t_0\)。改用 \(\RefinedSites\) 格與 \(\RefinedStepSize\,t_0\) 後，三組總能量的最大漂移從 \(\OriginalDrift\%\) 降至 \(\RefinedDrift\%\)，重雜質的 \(R\) 只改變 \(\ReflectanceChange\) 個百分點。
+
+\captiontext{[1] 熱統計物理一助教講義，\textit{ThermoPhysics TA Bonus 5: Phonon}，\S\,2.1，頁 3--4、6。}
+\captiontext{[2] \href{https://pingscientist.github.io/Simulator-Phonon/}{聲子散射實驗室}，本專題單檔 HTML。圖表由\href{https://github.com/PingScientist/Simulator-Phonon/blob/4ef8de9a60b62278aa457b057bc00f156f6b15e5/index.html}{同一版物理核心}重跑。}
+\end{document}
