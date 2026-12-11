@@ -60,6 +60,7 @@ test('the default triplet agrees with analytic energy, phase and delay', () => {
   assert.equal(control.delayR, null);
   close(control.R, 0, 1e-5);
   close(control.T, 1, 1e-5);
+  close(control.arrivalShift, 0, 1e-12);
   close(heavy.R, 0.3643103, 1e-5);
   close(heavy.T, 0.6356897, 1e-5);
   close(heavy.R, light.R, 1e-6);
@@ -72,6 +73,11 @@ test('the default triplet agrees with analytic energy, phase and delay', () => {
   }
   assert.ok(heavy.phaseT > 0 && light.phaseT < 0);
   assert.ok(heavy.delayT > 0 && light.delayT < 0);
+  close(heavy.arrivalShift, 0.579, 0.003);
+  close(light.arrivalShift, -1.011, 0.003);
+  close(heavy.amplitudeR, light.amplitudeR, 1e-7);
+  close(heavy.amplitudeR ** 2, physics.analytic(nominal.q0, nominal.delta).R, 1e-5);
+  for (const row of nominalResult) close(row.probeTransmission, row.T, 0.001);
 });
 
 test('halving the time step and extending the chain preserve the observables', () => {
@@ -109,10 +115,14 @@ test('changing frequency and mass contrast at long wavelengths gives slopes near
   close(slopeMass, 2, 0.1);
 });
 
-test('strong scattering stays stable and a weak reflection suppresses phase readouts', () => {
+test('broadband energy passage differs from group delay and weak reflection hides its phase', () => {
   const strong = simulate({q0: 2.45, width: 0.085, delta: 0.9});
   checkEnergy(strong);
   assert.ok(strong[1].R > 0.8 && strong[2].R > 0.8);
+  close(strong[1].delayT, 1.596, 0.003);
+  close(strong[1].arrivalShift, -5.242, 0.01);
+  close(strong[2].arrivalShift, -8.418, 0.01);
+  for (const row of strong) close(row.probeTransmission, row.T, 0.001);
   const weak = simulate({q0: 0.45, width: 0.025, delta: 0.01});
   checkEnergy(weak);
   assert.ok(weak[1].R > 0 && weak[1].R < 2e-5);

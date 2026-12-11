@@ -199,6 +199,11 @@
   .stage-heading { padding: 1px 4px 8px; }
   .stage-heading h2 { font-size: 1.08rem; }
   .stage-copy { color: #c4d5db; font-size: .82rem; padding: 0 4px 7px; }
+  .stage-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 11px; padding: 0 4px 9px; }
+  .stage-actions button { min-height: 35px; padding: 3px 9px; background: #d7eee5; border-color: #b0d5c6; color: #133a30; font-size: .82rem; }
+  .stage-actions button:hover:not(:disabled) { background: #effaf2; }
+  .stage-actions a { color: #b9e8d7; font-size: .79rem; }
+  .stage-actions a[hidden] { display: none; }
   .stage-state { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: .8rem; }
   .stage-state output { color: #d5e1e5; font-family: var(--number-font); }
   .stage-state span { color: #dbf4e8; background: #224039; border-radius: 6px; padding: 2px 7px; }
@@ -286,6 +291,7 @@
   .arrival { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
   .arrival[hidden] { display: none; }
   .arrival h4 { font-size: .82rem; margin: 0 0 5px; }
+  .arrival-metric + .arrival-metric { margin-top: 8px; padding-top: 7px; border-top: 1px solid #e0e8e2; }
   .arrival-row { display: grid; grid-template-columns: 55px minmax(0, 1fr) 57px; gap: 7px; align-items: center; font-size: .74rem; }
   .arrival-track {
     height: 16px;
@@ -304,6 +310,20 @@
   }
   .arrival-row output { text-align: right; font: .74rem var(--number-font); }
   .arrival-axis { display: flex; justify-content: space-between; margin: 2px 64px 0 62px; font-size: .69rem; color: var(--muted); }
+  .phase-diagram { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+  .phase-diagram[hidden] { display: none; }
+  .phase-diagram h4, .elastic-panel h3 { font-size: .9rem; margin: 0 0 4px; }
+  .phase-diagram p, .elastic-panel p { color: var(--muted); font-size: .79rem; margin: 4px 0; }
+  #phase-vector { height: 173px; margin-top: 6px; }
+  .elastic-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(190px, .6fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 20px;
+    padding: 10px 14px;
+  }
+  #elastic-plot { height: 115px; }
   .scan-reading { background: #edf4ed; padding: 9px 10px; border-radius: 7px; color: #385551; font-size: .84rem; }
   .result-panel, .trace-panel, .sweep-panel, .theory-panel { padding: 16px 18px; min-width: 0; }
   .summary-line { background: #edf2eb; border-radius: 7px; padding: 8px 10px; margin: 10px 0; color: #354e54; font-size: .83rem; }
@@ -388,6 +408,9 @@
     .result-panel th, .result-panel td { padding-inline: 4px; }
     .energy-panel, .reading-panel { padding-inline: 12px; }
     .atom-inspector .switches button { min-height: 35px; }
+    .stage-actions button { min-height: 44px; }
+    .elastic-panel { grid-template-columns: 1fr; gap: 4px; }
+    #elastic-plot { height: 126px; }
   }
 </style>
 </head>
@@ -395,7 +418,7 @@
 <header class="masthead">
   <div class="wrap masthead-inner">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>聲子散射實驗室</div>
-    <nav aria-label="頁面區段"><a href="#foundation">理論</a><a href="#experiment">實驗</a><a href="#measurements">結果</a><a href="#theory">推導</a></nav>
+    <nav aria-label="頁面區段"><a href="#foundation">理論</a><a href="#experiment-guide">實驗</a><a href="#measurements">結果</a><a href="#theory">推導</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -474,7 +497,7 @@
     <p class="scatter-bridge"><strong>接到雜質散射。</strong> 中央原子換成 <i>M</i> + Δ<i>M</i> 後，同樣的彈簧力會產生不同的加速度。散射是彈性的，同一頻率的成分可向左反射或向右透射。下方模擬用古典位移呈現這個過程，能量條加總原子的動能與彈簧位能。 <a href="https://www-thphys.physics.ox.ac.uk/people/SteveSimon/texmlhtml/LectureNotes.html">固態物理講義 §8</a></p>
   </section>
 
-  <nav class="guide" aria-label="實驗導覽">
+  <nav class="guide" id="experiment-guide" aria-label="實驗導覽">
     <ol>
       <li><button id="guide-start" class="guide-step" aria-current="step"><span>01</span><span><strong>看入射波包</strong><small>對照位移圖與原子運動</small></span></button></li>
       <li><button id="guide-impact" class="guide-step"><span>02</span><span><strong>看波包撞上雜質</strong><small>依群速度定位中央近景</small></span></button></li>
@@ -489,6 +512,10 @@
         <div class="stage-state"><output id="clock" aria-live="off">t/t₀ 0.0</output><span id="stage-status" role="status">準備入射</span></div>
       </div>
       <p class="stage-copy">每條曲線是同一時刻各格點的水平位移。中央虛線標出雜質，細虛線標出固定的探針。</p>
+      <div class="stage-actions">
+        <button id="stage-next" type="button">下一步，看波包抵達雜質 ↓</button>
+        <a id="elastic-link" href="#elastic-scattering" hidden>在色散圖找左右行波 ↓</a>
+      </div>
       <canvas id="lattice-plot" role="img" aria-label="無雜質、重雜質與輕雜質的晶格位移圖。三組共用時間、位置和振幅尺度。"></canvas>
       <section class="atom-inspector" aria-labelledby="atom-heading">
         <div class="heading-row">
@@ -560,6 +587,13 @@
         <p id="stage-reading">按「播放」觀察原子如何在平衡位置附近來回振動。往右移動的是一群原子的振動區域，也就是波包。</p>
       </div>
     </aside>
+    <section class="panel elastic-panel" id="elastic-scattering" aria-labelledby="elastic-heading">
+      <div>
+        <h3 id="elastic-heading">頻率相同，傳播方向不同</h3>
+        <p id="elastic-note">入射和透射是 +k₀，反射是 −k₀。虛線連著相同的角頻率，兩點的斜率指向相反方向。</p>
+      </div>
+      <canvas id="elastic-plot" role="img" aria-label="色散曲線上的正負波數同頻，正負斜率分別對應右行與左行"></canvas>
+    </section>
   </section>
 
   <section class="below" id="measurements" aria-labelledby="measure-heading">
@@ -579,11 +613,11 @@
       <div class="panel reading-panel" id="reading-panel">
         <h3 id="interpret-title">從能量圖找到原來的波包</h3>
         <p id="interpret-energy">向左回到入射側的波包計入反射；從中央通過、向右移動的波包計入透射。</p>
-        <p id="interpret-phase">相位要看探針波形中波峰的位置。群延遲要看整個波包相對於基準抵達的時間。</p>
+        <p id="interpret-phase">相位要看固定探針的波峰位置。透射時間可比較中心頻率的群延遲，以及整段波包的能流通過時間。</p>
         <p id="interpret-delay" hidden></p>
         <div id="reading-actions" class="switches" role="group" aria-label="對照結果的圖表" hidden>
           <button id="show-phase" type="button">對照反射波峰 ↓</button>
-          <button id="show-arrival" type="button">對照透射包絡 ↓</button>
+          <button id="show-arrival" type="button">對照透射能流 ↓</button>
         </div>
         <p id="interpret-prediction" hidden></p>
       </div>
@@ -599,7 +633,7 @@
         </table>
         <table id="delays" data-ready="false">
           <caption class="sr-only">探針群延遲及對應解析值</caption>
-          <thead><tr><th scope="col">群延遲 / <i>t</i>₀</th><th scope="col">反射</th><th scope="col">透射</th></tr></thead>
+          <thead><tr><th scope="col">中心頻率群延遲 / <i>t</i>₀</th><th scope="col">反射</th><th scope="col">透射</th></tr></thead>
           <tbody id="delay-body"></tbody>
         </table>
         <p id="result-note" class="subtle" style="margin-top:7px">每格上列為數值量測，下列為解析值。</p>
@@ -611,6 +645,7 @@
           <div class="switches" role="group" aria-label="探針顯示">
             <button id="trace-reflect" aria-pressed="false">反射</button>
             <button id="trace-transmit" aria-pressed="true">透射</button>
+            <button id="trace-flux" aria-pressed="false">透射能流</button>
             <button id="trace-envelope" aria-pressed="false">包絡</button>
             <button id="trace-zoom" aria-pressed="false">放大</button>
           </div>
@@ -618,13 +653,20 @@
         <p class="trace-intro" id="trace-location">右探針對應晶格圖的右側細虛線。橫軸是時間，縱軸是該格點的位移。</p>
         <div class="legend" aria-hidden="true"><span><i class="key-line case-0"></i>無雜質</span><span><i class="key-line case-1"></i>重雜質</span><span><i class="key-line case-2"></i>輕雜質</span></div>
         <canvas id="trace-plot" role="img" aria-label="三個案例在選定探針的時間波形"></canvas>
-        <p id="trace-caption">用「放大」比較載波波峰，用「包絡」比較波包整體的到達時間。</p>
+        <p id="trace-caption">用「放大」比較載波波峰，用「透射能流」量測波包的平均通過時間。</p>
         <div class="switches trace-presets"><button id="locate-probe" type="button">在晶格圖定位這個探針 ↑</button></div>
+        <div class="phase-diagram" id="phase-diagram" hidden>
+          <h4>反射振幅的長度和角度</h4>
+          <canvas id="phase-vector" role="img" aria-label="重、輕雜質在中心頻率的複數反射振幅"></canvas>
+          <p id="phase-vector-note"></p>
+        </div>
         <div class="arrival" id="arrival" hidden>
-          <h4>透射波包早到或晚到多少？<span class="subtle">　群延遲 / t₀</span></h4>
-          <div class="arrival-row case-0"><span>無雜質</span><span class="arrival-track" aria-hidden="true"><i></i></span><output aria-label="無雜質群延遲" aria-live="off"></output></div>
-          <div class="arrival-row case-1"><span>重雜質</span><span class="arrival-track" aria-hidden="true"><i></i></span><output aria-label="重雜質群延遲" aria-live="off"></output></div>
-          <div class="arrival-row case-2"><span>輕雜質</span><span class="arrival-track" aria-hidden="true"><i></i></span><output aria-label="輕雜質群延遲" aria-live="off"></output></div>
+          <div class="arrival-metric" data-metric="group">
+            <h4>透射的中心頻率群延遲 / <i>t</i>₀</h4>
+          </div>
+          <div class="arrival-metric" data-metric="energy">
+            <h4>透射能流的平均通過時間差 / <i>t</i>₀</h4>
+          </div>
           <div class="arrival-axis" aria-hidden="true"><span>較早</span><span>基準</span><span>較晚</span></div>
         </div>
       </div>
@@ -824,6 +866,7 @@ const Phonon = (() => {
         accel: new Float64Array(initial.position.length),
         left: [],
         right: [],
+        rightFlux: [],
         initialEnergy: 0,
         maxDrift: 0,
         maxEdge: 0,
@@ -841,6 +884,10 @@ const Phonon = (() => {
       for (const system of systems) {
         system.left.push(system.position[half - probe]);
         system.right.push(system.position[half + probe]);
+        const i = half + probe;
+        // Bond energy current J from site i to i + 1, in reduced units.
+        const stretch = system.position[i + 1] - system.position[i];
+        system.rightFlux.push(-0.5 * stretch * (system.velocity[i] + system.velocity[i + 1]));
         if (checkEnergy) {
           const energy = energies(system, config);
           system.maxDrift = Math.max(system.maxDrift, Math.abs(energy.total / system.initialEnergy - 1));
@@ -908,6 +955,18 @@ const Phonon = (() => {
     const low = probeSpectrum(run, below);
     const high = probeSpectrum(run, above);
     const center = probeSpectrum(run, run.q0);
+    const passages = run.systems.map(system => {
+      let sum = 0;
+      let moment = 0;
+      for (let j = 0; j < run.times.length; j++) {
+        const endpoint = j === 0 || j === run.times.length - 1;
+        const weight = system.rightFlux[j] * (endpoint ? 0.5 : 1);
+        sum += weight;
+        moment += weight * run.times[j];
+      }
+      const energy = sum * run.config.sampleEvery * run.config.dt;
+      return {time: energy > 1e-8 * system.initialEnergy ? moment / sum : null, ratio: energy / system.initialEnergy};
+    });
     return run.systems.map((system, i) => {
       const {left, right, near} = energies(system, run.config);
       const R = left / system.initialEnergy;
@@ -919,10 +978,14 @@ const Phonon = (() => {
       return {
         eta: system.eta, R, T, near: near / system.initialEnergy,
         maxDrift: system.maxDrift, maxEdge: system.maxEdge,
+        amplitudeR: hasReflection ? center[i].reflectedRatio : null,
         phaseR: hasReflection ? center[i].phaseR : null,
         phaseT: center[i].phaseT,
         delayR: hasReflection ? wrapPhase(high[i].phaseR - low[i].phaseR) / frequencyDifference : null,
         delayT: wrapPhase(high[i].phaseT - low[i].phaseT) / frequencyDifference,
+        arrivalTime: passages[i].time,
+        arrivalShift: passages[i].time === null || passages[0].time === null ? null : passages[i].time - passages[0].time,
+        probeTransmission: passages[i].ratio,
         theory: {...prediction, R: weightedR, T: 1 - weightedR},
       };
     });
@@ -944,11 +1007,16 @@ const Phonon = (() => {
   const mono = 'ui-monospace, "SFMono-Regular", Consolas, monospace';
   const rails = [$("wave-number"), $("mass-difference"), $("bandwidth")];
   const [lattice, atoms, trace, sweep] = ["lattice-plot", "atom-plot", "trace-plot", "sweep-plot"].map($);
+  const [elasticPlot, phaseVector] = ["elastic-plot", "phase-vector"].map($);
   const [modeWave, modeBand] = ["mode-wave", "mode-band"].map($);
   const guideButtons = ["guide-start", "guide-impact", "guide-result"].map($);
   const caseButtons = [...document.querySelectorAll("[data-atom-case]")];
   const regionButtons = [...document.querySelectorAll("[data-atom-view]")];
   const energyRows = buildEnergyRows();
+  const arrivalRows = [...$("arrival").querySelectorAll("[data-metric]")].map(group => ({
+    key: group.dataset.metric === "group" ? "delayT" : "arrivalShift",
+    rows: buildArrivalRows(group),
+  }));
 
   let run;
   let result = null;
@@ -956,9 +1024,10 @@ const Phonon = (() => {
   let slowMotion = false;
   let impactStep = null;
   let revealResult = false;
+  let measurementReady = false;
   let scanned = null;
   let scanActive = false;
-  let showReflection = false;
+  let traceMode = "transmit";
   let showEnvelope = false;
   let zoomTrace = false;
   let atomCase = 1;
@@ -988,6 +1057,8 @@ const Phonon = (() => {
     $("bandwidth-value").value = run.width.toFixed(3);
     $("heavy-mass").textContent = (1 + run.delta).toFixed(2) + " M";
     $("light-mass").textContent = (1 - run.delta).toFixed(2) + " M";
+    $("elastic-note").textContent = "虛線連起 ka = ±" + run.q0.toFixed(2)
+      + " 的同頻成分。反射可沿左行斜率傳開，入射與透射沿右行斜率傳開。實際反射強度由質量差決定。";
     if (!scanned) $("scan-status").textContent = "圖中的解析曲線使用目前入射波包的能量頻譜。";
     renderResults();
     refreshButtons();
@@ -1003,6 +1074,7 @@ const Phonon = (() => {
     $("guide-start").disabled = scanActive;
     $("guide-impact").disabled = scanActive || (playback === "fast" && impactStep !== null);
     $("guide-result").disabled = scanActive || (playback === "fast" && revealResult);
+    $("stage-next").disabled = scanActive || playback === "fast";
     $("mode-apply").disabled = scanActive;
     $("atom-slow").disabled = scanActive || run.done || playback === "fast";
     $("atom-step").disabled = scanActive || run.done || playback !== "idle";
@@ -1055,6 +1127,57 @@ const Phonon = (() => {
     c.beginPath();
     c.arc(x, y, radius, 0, 2 * Math.PI);
     c.fill();
+  }
+
+  function arrow(c, startX, startY, endX, endY, color, width = 1.5, head = 6) {
+    const angle = Math.atan2(endY - startY, endX - startX);
+    line(c, startX, startY, endX, endY, color, width);
+    for (const side of [-1, 1]) {
+      const tip = angle + side * Math.PI / 6;
+      line(c, endX - head * Math.cos(tip), endY - head * Math.sin(tip), endX, endY, color, width);
+    }
+  }
+
+  function drawElastic() {
+    const {c, w, h} = fitCanvas(elasticPlot);
+    const range = Math.PI;
+    const left = 20;
+    const right = w - 14;
+    const top = 21;
+    const bottom = h - 21;
+    const x = q => left + (q + range) * (right - left) / (2 * range);
+    const y = omega => bottom - omega * (bottom - top) / 2.2;
+    const q0 = run.q0;
+    const omega0 = Phonon.omega(q0);
+    const slope = run.config.groupVelocity;
+    line(c, left, bottom, right, bottom, "#8aa199");
+    line(c, x(0), top, x(0), bottom, "#d4e0d9");
+    c.beginPath();
+    c.strokeStyle = "#2e5058";
+    c.lineWidth = 1.65;
+    for (let i = 0; i <= 80; i++) {
+      const q = -range + 2 * range * i / 80;
+      const omega = Phonon.omega(Math.abs(q));
+      if (i === 0) c.moveTo(x(q), y(omega));
+      else c.lineTo(x(q), y(omega));
+    }
+    c.stroke();
+    c.setLineDash([4, 3]);
+    line(c, x(-q0), y(omega0), x(q0), y(omega0), "#708782");
+    c.setLineDash([]);
+    label(c, "ω₀t₀ " + omega0.toFixed(3), x(0), y(omega0) - 10, {align: "center", size: 10});
+    label(c, "ωt₀", 2, 9, {size: 10});
+    label(c, "ka", w - 1, h - 5, {align: "right", size: 10});
+    for (const sign of [-1, 1]) {
+      const color = sign < 0 ? colors[1] : colors[2];
+      const q = sign * q0;
+      const extent = Math.min(.56, range - q0);
+      arrow(c, x(q - sign * .29), y(omega0 - slope * .29),
+        x(q + sign * extent), y(omega0 + slope * extent), color, 1.8, 6);
+      circle(c, x(q), y(omega0), 3.2, color);
+      line(c, x(q), y(omega0) + 5, x(q), bottom, "#d9e1dc");
+      label(c, sign < 0 ? "−k₀ 左行" : "+k₀ 右行", x(sign * 1.65), bottom + 11, {color, align: "center", size: 10});
+    }
   }
 
   function selectInspector(view, caseIndex = atomCase) {
@@ -1458,6 +1581,10 @@ const Phonon = (() => {
   }
 
   function drawTrace() {
+    if (traceMode === "flux") {
+      drawFluxTrace();
+      return;
+    }
     const {c, w, h} = fitCanvas(trace);
     const box = {left: 42, right: w - 12, top: 21, bottom: h - 31};
     const {launch, probe, groupVelocity, duration, dt, sampleEvery} = run.config;
@@ -1484,28 +1611,138 @@ const Phonon = (() => {
       return;
     }
     clipPlot(c, box);
+    let heavyPeak = null;
     for (let i = 0; i < run.systems.length; i++) {
       const system = run.systems[i];
-      const data = showReflection
+      const data = traceMode === "reflect"
         ? system.left.map((value, j) => value - run.systems[0].left[j])
         : system.right;
       const series = showEnvelope ? amplitudeEnvelope(data, dt * sampleEvery) : data;
-      c.beginPath();
-      let beginning = true;
-      for (let j = 0; j < series.length; j++) {
-        const time = run.times[j];
-        if (time < first) continue;
-        if (time > last) break;
-        if (beginning) c.moveTo(x(time), y(series[j]));
-        else c.lineTo(x(time), y(series[j]));
-        beginning = false;
+      drawTraceSeries(c, series, first, last, x, y, i);
+      if (traceMode === "reflect" && zoomTrace && !showEnvelope && measurementReady && i > 0 && result[i].phaseR !== null) {
+        const peak = closestPeak(series, first, last, heavyPeak?.time ?? center);
+        if (i === 1) heavyPeak = peak;
+        if (peak) {
+          const px = x(peak.time);
+          const py = y(peak.value);
+          c.setLineDash([3, 3]);
+          line(c, px, box.top + 14, px, py, colors[i]);
+          c.setLineDash([]);
+          circle(c, px, py, 3.3, colors[i]);
+          label(c, i === 1 ? "重峰" : "輕峰", px + (i === 1 ? -4 : 4), box.top + 7,
+            {align: i === 1 ? "right" : "left", size: 10, color: colors[i]});
+        }
       }
-      c.setLineDash(dashes[i]);
-      c.strokeStyle = colors[i];
-      c.lineWidth = 1.45;
-      c.stroke();
     }
     c.restore();
+  }
+
+  function drawTraceSeries(c, series, first, last, x, y, index) {
+    c.beginPath();
+    let beginning = true;
+    for (let j = 0; j < series.length; j++) {
+      const time = run.times[j];
+      if (time < first) continue;
+      if (time > last) break;
+      if (beginning) c.moveTo(x(time), y(series[j]));
+      else c.lineTo(x(time), y(series[j]));
+      beginning = false;
+    }
+    c.setLineDash(dashes[index]);
+    c.strokeStyle = colors[index];
+    c.lineWidth = 1.45;
+    c.stroke();
+    c.setLineDash([]);
+  }
+
+  function closestPeak(series, first, last, target) {
+    let peak = null;
+    for (let i = 1; i < series.length - 1; i++) {
+      const time = run.times[i];
+      const value = series[i];
+      if (time <= first || time >= last || value <= 0 || value < series[i - 1] || value <= series[i + 1]) continue;
+      if (!peak || Math.abs(time - target) < Math.abs(peak.time - target)) peak = {time, value};
+    }
+    return peak;
+  }
+
+  function meanOverCycle(series) {
+    const sampleInterval = run.config.dt * run.config.sampleEvery;
+    const radius = Math.max(1, Math.round(Math.PI / (Phonon.omega(run.q0) * sampleInterval)));
+    const sum = new Float64Array(series.length + 1);
+    series.forEach((value, i) => { sum[i + 1] = sum[i] + value; });
+    return series.map((_, i) => {
+      const first = Math.max(0, i - radius);
+      const last = Math.min(series.length, i + radius + 1);
+      return (sum[last] - sum[first]) / (last - first);
+    });
+  }
+
+  function drawFluxTrace() {
+    const {c, w, h} = fitCanvas(trace);
+    const box = {left: 51, right: w - 12, top: 23, bottom: h - 31};
+    const {launch, probe, groupVelocity, duration} = run.config;
+    const reference = (launch + probe + .5) / groupVelocity;
+    const width = 1 / (run.width * groupVelocity);
+    const first = Math.max(0, reference - 4.7 * width);
+    const last = Math.min(duration, reference + 6.2 * width);
+    const traces = run.systems.map(system => meanOverCycle(system.rightFlux));
+    const high = Math.max(1e-4, ...traces.map(values => Math.max(...values))) * 1.12;
+    const low = Math.min(0, ...traces.map(values => Math.min(...values)));
+    const x = time => box.left + (time - first) * (box.right - box.left) / (last - first);
+    const y = flux => box.bottom - (flux - low) * (box.bottom - box.top) / (high - low);
+    const xTicks = Array.from({length: 5}, (_, i) => {
+      const time = first + (last - first) * i / 4;
+      return {at: x(time), text: time.toFixed(0)};
+    });
+    const yTicks = [0, high * .43, high * .86]
+      .map(value => ({at: y(value), text: value === 0 ? "0" : value.toExponential(1)}));
+    axes(c, box, xTicks, yTicks, "t/t₀", "右探針能流 / (Ka²/t₀)");
+    if (run.time < first) {
+      label(c, "等待能量通過右探針", (box.left + box.right) / 2, (box.top + box.bottom) / 2,
+        {align: "center", size: 11});
+      return;
+    }
+    clipPlot(c, box);
+    traces.forEach((values, i) => {
+      drawTraceSeries(c, values, first, last, x, y, i);
+      const time = measurementReady ? result[i].arrivalTime : null;
+      if (time === undefined || time === null) return;
+      c.setLineDash([3, 4]);
+      line(c, x(time), box.top + 5, x(time), box.bottom, colors[i]);
+      c.setLineDash([]);
+      circle(c, x(time), box.bottom - 4 - i * 6, 3, colors[i]);
+    });
+    c.restore();
+  }
+
+  function drawPhaseVector() {
+    if ($("phase-diagram").hidden) return;
+    const {c, w, h} = fitCanvas(phaseVector);
+    const [, heavy, light] = result;
+    const radius = (heavy.amplitudeR + light.amplitudeR) / 2;
+    const centerX = w * .51;
+    const centerY = h * .51;
+    const scale = Math.min(w, h) * .35 / Math.max(.005, radius);
+    line(c, 11, centerY, w - 16, centerY, "#a9b9b3");
+    line(c, centerX, 11, centerX, h - 12, "#a9b9b3");
+    label(c, "Re r", w - 3, centerY - 10, {align: "right", size: 11});
+    label(c, "Im r", centerX + 6, 9, {size: 11});
+    c.beginPath();
+    c.setLineDash([3, 4]);
+    c.strokeStyle = "#95b1a8";
+    c.lineWidth = 1;
+    c.arc(centerX, centerY, radius * scale, 0, 2 * Math.PI);
+    c.stroke();
+    c.setLineDash([]);
+    [heavy, light].forEach((item, i) => {
+      const color = colors[i + 1];
+      const x = centerX + scale * item.amplitudeR * Math.cos(item.phaseR);
+      const y = centerY - scale * item.amplitudeR * Math.sin(item.phaseR);
+      arrow(c, centerX, centerY, x, y, color, 2, 8);
+      label(c, names[i + 1], x - (x < centerX ? 8 : -8), y,
+        {color, size: 11, align: x < centerX ? "right" : "left"});
+    });
   }
 
   function point(c, x, y, type) {
@@ -1645,6 +1882,27 @@ const Phonon = (() => {
     });
   }
 
+  function buildArrivalRows(group) {
+    const labelType = group.dataset.metric === "group" ? "中心頻率群延遲" : "能流平均通過時間差";
+    return names.map((name, i) => {
+      const row = document.createElement("div");
+      row.className = "arrival-row case-" + i;
+      const title = document.createElement("span");
+      title.textContent = name;
+      const track = document.createElement("span");
+      track.className = "arrival-track";
+      track.setAttribute("aria-hidden", "true");
+      const marker = document.createElement("i");
+      track.append(marker);
+      const value = document.createElement("output");
+      value.setAttribute("aria-label", name + labelType);
+      value.setAttribute("aria-live", "off");
+      row.append(title, track, value);
+      group.append(row);
+      return {value, marker};
+    });
+  }
+
   function renderReading(check) {
     energyRows.forEach((meters, i) => {
       for (const {key, bar, value} of meters) {
@@ -1654,15 +1912,17 @@ const Phonon = (() => {
       }
     });
     const ready = Boolean(result && check.separated);
+    measurementReady = ready;
     const hasContrast = ready && run.delta > 0;
-    renderArrival(ready);
+    if (ready) renderArrival();
+    syncTraceDiagrams();
     $("reading-actions").hidden = !hasContrast;
     $("interpret-delay").hidden = !hasContrast;
     $("interpret-prediction").hidden = true;
     if (!ready) {
       $("interpret-title").textContent = "從能量圖找到原來的波包";
       $("interpret-energy").textContent = "向左回到入射側的波包計入反射；從中央通過、向右移動的波包計入透射。";
-      $("interpret-phase").textContent = "相位要看探針波形中波峰的位置。群延遲要看整個波包相對於基準抵達的時間。";
+      $("interpret-phase").textContent = "相位要看固定探針的波峰位置。透射時間可比較中心頻率的群延遲，以及整段波包的能流通過時間。";
       $("energy-status").textContent = result
         ? "中央或邊界仍有較多能量，請參考下方量測品質。"
         : "完成取樣後，才加總已離開雜質的反射與透射能量。";
@@ -1686,8 +1946,13 @@ const Phonon = (() => {
       ? "反射波太弱時讀不到可靠的反射相位。兩組透射的相位仍可與無雜質組比較。"
       : "質量改變中央原子對彈簧拉力的振動回應。看左探針的兩條線，重、輕雜質的反射波峰出現在不同時間。";
     $("show-phase").disabled = heavy.phaseR === null || light.phaseR === null;
-    $("interpret-delay").textContent = "以無雜質組為基準，重雜質透射延遲 " + signed(heavy.delayT)
-      + " t₀，輕雜質為 " + signed(light.delayT) + " t₀。負值表示波包較早抵達右探針。";
+    const reversed = [heavy, light]
+      .filter(item => item.arrivalShift !== null && item.delayT * item.arrivalShift < -.02)
+      .map(item => item.eta > 0 ? "重雜質" : "輕雜質");
+    $("interpret-delay").textContent = "重、輕雜質的中心頻率群延遲分別是 " + signed(heavy.delayT)
+      + " 和 " + signed(light.delayT) + " t₀。以無雜質組為基準，右探針能流的平均通過時間差分別是 "
+      + signed(heavy.arrivalShift) + " 和 " + signed(light.arrivalShift) + " t₀。"
+      + (reversed.length ? "這次" + reversed.join("、") + "的兩種讀值正負不同。雜質改變了透射波包的頻譜權重，影響整段波包通過的時間。" : "");
     const prediction = $("prediction").value;
     if (prediction) {
       const chosen = {heavy: "重雜質反射較多", same: "重、輕雜質反射相同", light: "輕雜質反射較多"};
@@ -1697,14 +1962,29 @@ const Phonon = (() => {
     }
   }
 
-  function renderArrival(ready) {
-    $("arrival").hidden = !ready;
-    if (!ready) return;
-    const max = Math.max(.25, ...result.map(item => Math.abs(item.delayT))) * 1.25;
-    $("arrival").querySelectorAll(".arrival-row").forEach((row, i) => {
-      row.querySelector("output").value = signed(result[i].delayT);
-      row.querySelector("i").style.left = (50 + 50 * result[i].delayT / max) + "%";
-    });
+  function renderArrival() {
+    const max = Math.max(.25, ...result.flatMap(item => [Math.abs(item.delayT), Math.abs(item.arrivalShift ?? 0)])) * 1.25;
+    for (const {key, rows} of arrivalRows) {
+      rows.forEach(({value, marker}, i) => {
+        const shift = result[i][key];
+        value.value = signed(shift);
+        marker.hidden = shift === null;
+        marker.style.left = (50 + 50 * (shift ?? 0) / max) + "%";
+      });
+    }
+  }
+
+  function syncTraceDiagrams() {
+    $("arrival").hidden = !measurementReady || traceMode !== "flux";
+    const hasPhase = measurementReady && traceMode === "reflect"
+      && result.slice(1).every(item => item.amplitudeR !== null);
+    $("phase-diagram").hidden = !hasPhase;
+    if (!hasPhase) return;
+    const [, heavy, light] = result;
+    $("phase-vector-note").textContent = "重、輕箭頭的長度 |r| 分別為 " + heavy.amplitudeR.toFixed(3)
+      + " 和 " + light.amplitudeR.toFixed(3) + "，相角是 " + signed(heavy.phaseR) + " 和 "
+      + signed(light.phaseR) + " rad。等長代表中心頻率的 |r|² 相同，角度不同對應上圖波峰錯開。"
+      + "上方能量分流圖使用整個波包，而這裡取中心頻率。";
   }
 
   function renderResultTable(target, keys) {
@@ -1806,7 +2086,9 @@ const Phonon = (() => {
     const window = inspectorWindow();
     drawLattice(window);
     drawAtoms(window);
+    drawElastic();
     drawTrace();
+    drawPhaseVector();
     const time = run.time;
     const {launch, groupVelocity} = run.config;
     const packetX = time * groupVelocity - launch;
@@ -1821,6 +2103,9 @@ const Phonon = (() => {
       $("experiment").dataset.phase = phase;
       $("stage-reading-title").textContent = reading.heading;
       $("stage-reading").textContent = reading.body;
+      $("stage-next").textContent = phase === "incoming" ? "下一步，看波包抵達雜質 ↓"
+        : phase === "complete" ? "前往能量與探針結果 ↓" : "下一步，量測反射與透射 ↓";
+      $("elastic-link").hidden = phase === "incoming";
       guideButtons.forEach((button, i) => {
         if (i === reading.step) button.setAttribute("aria-current", "step");
         else button.removeAttribute("aria-current");
@@ -1837,6 +2122,12 @@ const Phonon = (() => {
     if (modeDemo.playing) setModePlaying(false);
     $("experiment-heading").focus({preventScroll: true});
     $("experiment").scrollIntoView({block: "start"});
+  }
+
+  function showGuide() {
+    if (modeDemo.playing) setModePlaying(false);
+    $("guide-start").focus({preventScroll: true});
+    $("experiment-guide").scrollIntoView({block: "start"});
   }
 
   function finishRun() {
@@ -1973,11 +2264,13 @@ const Phonon = (() => {
     if (!scanned?.points.length) return;
     const columns = ["scan", "scan_axis", "k0a", "sigma_ka", "delta", "deltaM_over_M", "R", "T", "R_theory", "T_theory",
       "R_error", "T_error", "phi_r_rad", "phi_r_theory_rad", "phi_t_rad", "phi_t_theory_rad",
-      "delay_r_t0", "delay_t_t0", "delay_theory_t0", "near_energy_fraction", "max_energy_drift", "max_edge_energy_fraction"];
+      "delay_r_t0", "delay_t_t0", "delay_theory_t0", "arrival_shift_t0", "probe_transmitted_energy_fraction",
+      "near_energy_fraction", "max_energy_drift", "max_edge_energy_fraction"];
     const rows = scanned.points.flatMap(({q0, width, delta, axis, rows: items}) => items.map(item => [
       scanned.mode, axis ?? "mass", q0, width, delta, item.eta, item.R, item.T, item.theory.R, item.theory.T,
       item.R - item.theory.R, item.T - item.theory.T, item.phaseR, item.theory.phaseR,
-      item.phaseT, item.theory.phaseT, item.delayR, item.delayT, item.theory.delay, item.near, item.maxDrift, item.maxEdge,
+      item.phaseT, item.theory.phaseT, item.delayR, item.delayT, item.theory.delay, item.arrivalShift, item.probeTransmission,
+      item.near, item.maxDrift, item.maxEdge,
     ]));
     const csv = [columns, ...rows].map(row => row.join(",")).join("\r\n") + "\r\n";
     const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
@@ -1990,23 +2283,35 @@ const Phonon = (() => {
 
   function updateTraceText() {
     const probe = run.config.probe;
-    $("trace-location").textContent = showReflection
+    const reflected = traceMode === "reflect";
+    const flux = traceMode === "flux";
+    $("trace-heading").textContent = flux ? "能量何時通過右探針？" : "固定探針隨時間量到的位移";
+    $("trace-location").textContent = flux
+      ? "右探針在 n = " + probe + "。縱軸是穿過它右側彈簧的能流，正值表示能量向右。"
+      : reflected
       ? "左探針位於 n = " + (-probe) + "，對應晶格圖左側細虛線。橫軸是時間，縱軸是反射造成的位移。"
       : "右探針位於 n = " + probe + "，對應晶格圖右側細虛線。橫軸是時間，縱軸是該格點的位移。";
-    $("trace-caption").textContent = showReflection
-      ? "先從左探針扣掉無雜質組的入射訊號。比較重、輕兩條線上同一個波峰出現的時刻，就能看出反射相位不同。"
-      : "無雜質組提供抵達時間的基準。用「放大」看載波波峰，用「包絡」看整個波包何時抵達。";
+    $("trace-caption").textContent = flux
+      ? "曲線取一個載波週期的移動平均。虛線用原始能流計算時間重心。下方用同一時間刻度對照能流重心與中心頻率的群延遲。"
+      : reflected
+      ? "先扣掉無雜質組的入射訊號。放大位移圖後，標記指出重、輕雜質最接近的對應波峰。"
+      : "用「放大」看載波波峰，用「包絡」看波包的振幅分布。要比較能量的平均通過時間，切換至「透射能流」。";
   }
 
-  function setTraceDisplay(reflection, envelope = showEnvelope, zoom = zoomTrace) {
-    showReflection = reflection;
-    showEnvelope = envelope;
-    zoomTrace = zoom;
-    $("trace-reflect").setAttribute("aria-pressed", reflection);
-    $("trace-transmit").setAttribute("aria-pressed", !reflection);
-    $("trace-envelope").setAttribute("aria-pressed", envelope);
-    $("trace-zoom").setAttribute("aria-pressed", zoom);
+  function setTraceDisplay(mode, envelope = showEnvelope, zoom = zoomTrace) {
+    traceMode = mode;
+    const flux = mode === "flux";
+    showEnvelope = !flux && envelope;
+    zoomTrace = !flux && zoom;
+    for (const option of ["reflect", "transmit", "flux"]) {
+      $("trace-" + option).setAttribute("aria-pressed", mode === option);
+    }
+    $("trace-envelope").disabled = flux;
+    $("trace-zoom").disabled = flux;
+    $("trace-envelope").setAttribute("aria-pressed", showEnvelope);
+    $("trace-zoom").setAttribute("aria-pressed", zoomTrace);
     updateTraceText();
+    syncTraceDiagrams();
     queueFrame();
   }
 
@@ -2018,6 +2323,18 @@ const Phonon = (() => {
     impactStep = null;
     revealResult = true;
     playback = "fast";
+    refreshButtons();
+    queueFrame();
+  }
+
+  function startImpact() {
+    const target = Math.round(run.config.launch / (run.config.groupVelocity * run.config.dt));
+    if (Math.round(run.time / run.config.dt) > target) resetRun();
+    selectInspector("defect");
+    revealResult = false;
+    impactStep = target;
+    playback = "fast";
+    showExperiment();
     refreshButtons();
     queueFrame();
   }
@@ -2042,7 +2359,7 @@ const Phonon = (() => {
   $("mode-apply").addEventListener("click", () => {
     rails[0].value = modeDemo.q.toFixed(2);
     rewind();
-    showExperiment();
+    showGuide();
   });
   for (const rail of rails) rail.addEventListener("input", rewind);
   $("reset").addEventListener("click", rewind);
@@ -2053,18 +2370,12 @@ const Phonon = (() => {
     rewind();
     showExperiment();
   });
-  $("guide-impact").addEventListener("click", () => {
-    const target = Math.round(run.config.launch / (run.config.groupVelocity * run.config.dt));
-    if (Math.round(run.time / run.config.dt) > target) resetRun();
-    selectInspector("defect");
-    revealResult = false;
-    impactStep = target;
-    playback = "fast";
-    showExperiment();
-    refreshButtons();
-    queueFrame();
-  });
+  $("guide-impact").addEventListener("click", startImpact);
   $("guide-result").addEventListener("click", startMeasurements);
+  $("stage-next").addEventListener("click", () => {
+    if ($("experiment").dataset.phase === "incoming") startImpact();
+    else startMeasurements();
+  });
   $("play").addEventListener("click", () => {
     if (run.done) rewind();
     playback = playback === "idle" ? "play" : "idle";
@@ -2091,14 +2402,14 @@ const Phonon = (() => {
     run.advance(Math.max(1, Math.round(0.4 / run.config.dt)));
     queueFrame();
   });
-  for (const [id, reflected] of [["trace-reflect", true], ["trace-transmit", false]]) {
-    $(id).addEventListener("click", () => setTraceDisplay(reflected));
+  for (const mode of ["reflect", "transmit", "flux"]) {
+    $("trace-" + mode).addEventListener("click", () => setTraceDisplay(mode));
   }
   $("trace-envelope").addEventListener("click", () => {
-    setTraceDisplay(showReflection, !showEnvelope);
+    setTraceDisplay(traceMode, !showEnvelope);
   });
   $("trace-zoom").addEventListener("click", () => {
-    setTraceDisplay(showReflection, showEnvelope, !zoomTrace);
+    setTraceDisplay(traceMode, showEnvelope, !zoomTrace);
   });
   for (const button of caseButtons) {
     button.addEventListener("click", () => selectInspector(atomView, Number(button.dataset.atomCase)));
@@ -2107,12 +2418,12 @@ const Phonon = (() => {
     button.addEventListener("click", () => selectInspector(button.dataset.atomView));
   }
   $("locate-probe").addEventListener("click", () => {
-    selectInspector(showReflection ? "left" : "right");
+    selectInspector(traceMode === "reflect" ? "left" : "right");
     showExperiment();
   });
-  for (const [id, reflection] of [["show-phase", true], ["show-arrival", false]]) {
+  for (const [id, mode] of [["show-phase", "reflect"], ["show-arrival", "flux"]]) {
     $(id).addEventListener("click", () => {
-      setTraceDisplay(reflection, !reflection, reflection);
+      setTraceDisplay(mode, false, mode === "reflect");
       $("trace-heading").focus({preventScroll: true});
       $("trace-heading").scrollIntoView({block: "start"});
     });
@@ -2151,7 +2462,7 @@ const Phonon = (() => {
   setModeView(false);
   const resize = new ResizeObserver(queueFrame);
   const modeResize = new ResizeObserver(queueModeFrame);
-  for (const canvas of [lattice, atoms, trace, sweep]) resize.observe(canvas);
+  for (const canvas of [lattice, atoms, trace, sweep, elasticPlot, phaseVector]) resize.observe(canvas);
   for (const canvas of [modeWave, modeBand]) modeResize.observe(canvas);
 })();
 </script>

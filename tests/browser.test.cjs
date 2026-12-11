@@ -105,6 +105,7 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     await page.locator('#mode-apply').click();
     assert.equal(await page.locator('#wave-value').textContent(), '1.25');
     assert.equal(await page.locator('#mode-play').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'guide-start');
     await page.locator('#wave-number').fill('1.8');
 
     const clock = page.locator('#clock');
@@ -122,6 +123,8 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     assert.equal(await page.locator('[data-atom-view="defect"]').getAttribute('aria-pressed'), 'true');
     assert.match(await page.locator('#inspector-range').textContent(), /中央格點.*-5 到 5/);
     assert.equal(await page.locator('#guide-impact').getAttribute('aria-current'), 'step');
+    assert.equal(await page.locator('#elastic-link').isVisible(), true);
+    assert.match(await page.locator('#elastic-note').textContent(), /ka = ±1[.]80.*同頻/);
     const impactTime = await clock.textContent();
     await page.locator('#atom-step').click();
     await page.waitForFunction(time => document.querySelector('#clock').value !== time, impactTime);
@@ -145,7 +148,7 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     assert.match(await page.locator('#interpret-prediction').textContent(), /你的預測.*相同/);
     assert.deepEqual(await page.locator('#energy-rows output').allTextContents(),
       ['0.00%', '100.00%', '36.43%', '63.57%', '36.43%', '63.57%']);
-    assert.deepEqual(await page.locator('#arrival output').allTextContents(), ['0.000', '+0.795', '−0.795']);
+    assert.equal(await page.locator('#arrival').isVisible(), false);
 
     const [control, heavy, light] = await values(page, 'results');
     assert.ok(control.R < 1e-5 && Math.abs(control.T - 1) < 1e-5 && control.phaseR === null);
@@ -160,12 +163,18 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     assert.equal(await page.locator('#trace-reflect').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#trace-zoom').getAttribute('aria-pressed'), 'true');
     assert.match(await page.locator('#trace-location').textContent(), /左探針.*n = -80/);
+    assert.equal(await page.locator('#phase-diagram').isVisible(), true);
+    assert.match(await page.locator('#phase-vector-note').textContent(), /0[.]603 和 0[.]603/);
     await page.locator('#locate-probe').click();
     assert.equal(await page.locator('[data-atom-view="left"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#show-arrival').click();
-    assert.equal(await page.locator('#trace-transmit').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('#trace-envelope').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#trace-flux').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#trace-envelope').getAttribute('aria-pressed'), 'false');
     assert.equal(await page.locator('#trace-zoom').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#phase-diagram').isVisible(), false);
+    assert.equal(await page.locator('#arrival').isVisible(), true);
+    assert.deepEqual(await page.locator('[data-metric=group] output').allTextContents(), ['0.000', '+0.795', '−0.795']);
+    assert.deepEqual(await page.locator('[data-metric=energy] output').allTextContents(), ['0.000', '+0.579', '−1.011']);
 
     await runScan(page, 'scan-mass');
     await exportCsv(page, 'phonon-mass-scan.csv', 21);
@@ -174,6 +183,7 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     assert.ok(slopes);
     for (const slope of slopes.slice(1).map(Number)) assert.ok(Math.abs(slope - 2) < 0.1);
     const csv = await exportCsv(page, 'phonon-wave-scan.csv', 27);
+    assert.match(csv, /arrival_shift_t0/);
     assert.match(csv, /wave,frequency,0[.]18/);
     assert.match(csv, /wave,mass,0[.]24/);
     await page.locator('#weak-mass').click();
@@ -195,13 +205,27 @@ test('375 px offline view runs changed settings and resets without horizontal ov
     await page.locator('#mode-packet').click();
     assert.equal(await page.locator('#mode-packet').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    await page.locator('#wave-number').fill('2.25');
-    assert.equal(await page.locator('#wave-value').textContent(), '2.25');
+    await page.locator('#mode-q').fill('2.45');
+    await page.locator('#mode-apply').click();
+    assert.equal(await page.locator('#wave-value').textContent(), '2.45');
+    assert.equal(await page.evaluate(() => {
+      return ['#guide-impact', '#stage-next'].every(id => {
+        const bounds = document.querySelector(id).getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= innerHeight;
+      });
+    }), true);
+    await page.locator('#stage-next').click();
+    await page.locator('#stage-next:not([disabled])').waitFor(longTimeout);
+    assert.equal(await page.locator('#experiment').getAttribute('data-phase'), 'impact');
+    await page.locator('#mass-difference').fill('0.9');
     await page.locator('.advanced summary').click();
-    await page.locator('#bandwidth').fill('0.069');
-    assert.equal(await page.locator('#bandwidth-value').textContent(), '0.069');
+    await page.locator('#bandwidth').fill('0.085');
+    assert.equal(await page.locator('#bandwidth-value').textContent(), '0.085');
     await finish(page);
     assert.match(await page.locator('#interpret-phase').textContent(), /左探針.*波峰/);
+    assert.match(await page.locator('#interpret-delay').textContent(), /\+1[.]596.*−5[.]242.*正負不同/);
+    await page.locator('#show-arrival').click();
+    assert.equal(await page.locator('[data-metric=energy] output').nth(1).textContent(), '−5.242');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     await page.locator('#reset').click();
     assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
