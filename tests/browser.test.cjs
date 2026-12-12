@@ -90,7 +90,20 @@ test('offline desktop links the theory diagram to the scattering guide, results,
       return alpha.some((value, index) => index % 4 === 3 && value > 0);
     });
     const singleMode = await theoryWave.evaluate(canvas => canvas.toDataURL());
+    const singleSpectrum = await page.locator('#mode-spectrum').evaluate(canvas => canvas.toDataURL());
+    await page.locator('#mode-pair').click();
+    assert.match(await page.locator('#mode-caption').textContent(), /兩個相近波數/);
+    assert.equal(await page.locator('#mode-single').getAttribute('aria-pressed'), 'false');
+    await page.waitForFunction(image => document.getElementById('mode-spectrum').toDataURL() !== image, singleSpectrum);
+    const pairSpectrum = await page.locator('#mode-spectrum').evaluate(canvas => canvas.toDataURL());
+    await page.locator('[data-mode-index="2"]').click();
+    assert.match(await page.locator('#defect-note').textContent(), /中央始終靜止/);
+    assert.equal((await page.locator('#defect-plot').getAttribute('aria-label')).match(/1\.414/g).length, 3);
+    await page.locator('[data-mode-index="3"]').click();
+    assert.match(await page.locator('#defect-note').textContent(), /中央和兩側反向/);
+    assert.equal(await page.locator('#direction-panel').isVisible(), false);
     await page.locator('#mode-packet').click();
+    await page.waitForFunction(image => document.getElementById('mode-spectrum').toDataURL() !== image, pairSpectrum);
     assert.equal(await page.locator('#mode-packet').getAttribute('aria-pressed'), 'true');
     assert.match(await page.locator('#mode-caption').textContent(), /振幅包絡/);
     await page.waitForFunction(image => document.getElementById('mode-wave').toDataURL() !== image, singleMode);
@@ -148,6 +161,14 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     assert.match(await page.locator('#interpret-prediction').textContent(), /你的預測.*相同/);
     assert.deepEqual(await page.locator('#energy-rows output').allTextContents(),
       ['0.00%', '100.00%', '36.43%', '63.57%', '36.43%', '63.57%']);
+    assert.match(await page.locator('#direction-note').textContent(), /重雜質.*36\.36%.*36\.43%/);
+    assert.match(await page.locator('#one-phonon').textContent(), /36\.37%.*63\.63%/);
+    const heavySpectrum = await page.locator('#direction-plot').evaluate(canvas => canvas.toDataURL());
+    await page.locator('[data-direction-case="0"]').click();
+    assert.match(await page.locator('#direction-note').textContent(), /無雜質.*0\.00%/);
+    assert.notEqual(await page.locator('#direction-plot').evaluate(canvas => canvas.toDataURL()), heavySpectrum);
+    await page.locator('[data-direction-case="2"]').click();
+    assert.match(await page.locator('#one-phonon').textContent(), /輕雜質.*36\.37%/);
     assert.equal(await page.locator('#arrival').isVisible(), false);
 
     const [control, heavy, light] = await values(page, 'results');
@@ -190,10 +211,13 @@ test('offline desktop links the theory diagram to the scattering guide, results,
     assert.equal(await page.locator('#weak-mass').getAttribute('aria-pressed'), 'true');
 
     await page.locator('#mass-difference').fill('0');
+    assert.match(await page.locator('#defect-note').textContent(), /質量差為零/);
+    assert.equal(await page.locator('#direction-panel').isVisible(), false);
     assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
     await finish(page);
     assert.ok((await values(page, 'results')).every(row => row.R < 1e-5 && row.phaseR === null));
     assert.match(await page.locator('#interpret-title').textContent(), /等質量晶格/);
+    assert.match(await page.locator('#one-phonon').textContent(), / 0\.00%.*100\.00%/);
     await page.locator('#guide-start').click();
     assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
   });
@@ -202,6 +226,11 @@ test('offline desktop links the theory diagram to the scattering guide, results,
 test('375 px offline view runs changed settings and resets without horizontal overflow', async () => {
   await withOfflinePage({width: 375, height: 812}, async page => {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    // A temporarily collapsed canvas during a resize must recover on the next layout.
+    await page.locator('#atom-plot').evaluate(canvas => { canvas.style.display = 'none'; });
+    await page.waitForFunction(() => document.getElementById('atom-plot').width === 0);
+    await page.locator('#atom-plot').evaluate(canvas => { canvas.style.display = ''; });
+    await page.waitForFunction(() => document.getElementById('atom-plot').width > 200);
     await page.locator('#mode-packet').click();
     assert.equal(await page.locator('#mode-packet').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
@@ -218,10 +247,13 @@ test('375 px offline view runs changed settings and resets without horizontal ov
     await page.locator('#stage-next:not([disabled])').waitFor(longTimeout);
     assert.equal(await page.locator('#experiment').getAttribute('data-phase'), 'impact');
     await page.locator('#mass-difference').fill('0.9');
+    assert.match(await page.locator('#defect-plot').getAttribute('aria-label'), /輕雜質.*0\.975/);
     await page.locator('.advanced summary').click();
     await page.locator('#bandwidth').fill('0.085');
     assert.equal(await page.locator('#bandwidth-value').textContent(), '0.085');
     await finish(page);
+    await page.locator('#direction-panel summary').click();
+    assert.match(await page.locator('#one-phonon').textContent(), /2\.45/);
     assert.match(await page.locator('#interpret-phase').textContent(), /左探針.*波峰/);
     assert.match(await page.locator('#interpret-delay').textContent(), /\+1[.]596.*−5[.]242.*正負不同/);
     await page.locator('#show-arrival').click();

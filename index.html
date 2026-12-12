@@ -149,11 +149,24 @@
   .principles p { margin-top: 4px; font-size: .81rem; color: #435b63; }
   .principles .formula { display: block; margin-top: 5px; padding: 3px 5px; font-size: .88rem; color: #294c44; background: #eef3ec; border-radius: 5px; }
   .principles .formula math { font-size: .95rem; }
+  .principles summary { margin-top: 4px; font-size: .81rem; }
   .levels { margin: 6px 0 0; max-width: 295px; padding: 4px 7px; border: 1px solid #d6e1d9; border-radius: 6px; color: #35554b; font-size: .72rem; }
   .level { display: flex; justify-content: space-between; gap: 7px; border-bottom: 1px solid #9fb9ad; padding-bottom: 2px; }
   .levels small { display: block; color: #88431d; padding: 2px 0; }
-  .scatter-bridge { padding: 7px 2px 0; color: var(--muted); font-size: .79rem; }
-  .scatter-bridge strong { color: var(--ink); }
+  #mode-spectrum { grid-column: 1 / -1; height: 92px; }
+  .mode-next a { color: #a8e6ce; font-size: .85rem; }
+  .defect-lesson { margin-top: 12px; padding: 16px; }
+  .defect-lesson > div, .direction-lesson { min-width: 0; }
+  .defect-lesson p, .direction-lesson p { margin-top: 7px; font-size: .86rem; color: #364f57; }
+  .defect-lesson details, .direction-lesson details { margin-top: 9px; }
+  .defect-lesson .formula, .phonon-state { padding: 5px 10px; border-left: 3px solid var(--teal); background: var(--teal-pale); }
+  .phonon-state { font-family: Georgia, serif; }
+  #defect-plot { height: 190px; }
+  #defect-note { color: var(--teal); font-weight: 600; }
+  #direction-plot { height: 175px; }
+  #direction-panel[hidden] { display: none; }
+  .direction-lesson { padding: 16px 18px; }
+  #one-phonon { font-weight: 650; color: var(--teal); }
   .guide { margin-bottom: 17px; }
   .guide ol { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; list-style: none; margin: 0; padding: 0; width: 100%; }
   .guide li { display: flex; min-width: 0; }
@@ -439,26 +452,28 @@
   <section class="foundation" id="foundation" aria-labelledby="foundation-heading">
     <div class="foundation-heading">
       <h2 id="foundation-heading">從原子振動到聲子</h2>
-      <p>先找出原子鏈能怎麼一起振動，再看「一個聲子」對應哪個模態的能量變化。</p>
+      <p>簡正模態是描述整條鏈振動的一組基底。選好各模態的振幅和相位，就能合成下方實驗發射的聲波包。</p>
     </div>
     <div class="foundation-grid">
       <div class="mode-lab">
         <div class="heading-row">
-          <h3>同一條晶格的兩種波形</h3>
+          <h3>怎麼讓聲波集中在一小段？</h3>
           <div class="switches" role="group" aria-label="理論波形">
-            <button id="mode-single" aria-pressed="true">單一簡正模態</button>
-            <button id="mode-packet" aria-pressed="false">疊成波包</button>
+            <button id="mode-single" aria-pressed="true">① 單一模態</button>
+            <button id="mode-pair" aria-pressed="false">② 兩波干涉</button>
+            <button id="mode-packet" aria-pressed="false">③ 疊成波包</button>
           </div>
         </div>
         <div class="mode-controls">
-          <label for="mode-q">波數 <i>ka</i> <output id="mode-q-value" for="mode-q">1.80</output>
+          <label for="mode-q">中心波數 <i>k</i>₀<i>a</i> <output id="mode-q-value" for="mode-q">1.80</output>
             <input id="mode-q" type="range" min="0.45" max="2.45" step="0.01" value="1.80" aria-describedby="mode-caption">
           </label>
           <div class="switches" role="group" aria-label="理論圖播放"><button id="mode-play" aria-pressed="false">播放</button><button id="mode-rewind" type="button">重置</button></div>
         </div>
         <figure class="mode-canvases" aria-describedby="mode-caption">
+          <canvas id="mode-spectrum" role="img" aria-label="沿波數軸排列各右行模態的相對振幅"></canvas>
           <canvas id="mode-wave" role="img" aria-label="各格點的水平位移與框選格點的原子彈簧圖"></canvas>
-          <canvas id="mode-band" role="img" aria-label="單原子鏈的色散關係。圓點標示當前波數，切線斜率對應群速度。"></canvas>
+          <canvas id="mode-band" role="img" aria-label="單原子鏈的色散關係。切線斜率對應中心波數的群速度。"></canvas>
         </figure>
         <p class="mode-label" id="mode-caption" aria-live="polite">單一模態延展在整條鏈上。播放時，波峰向右移動，各原子在自己的平衡位置附近水平振動。</p>
         <dl class="mode-readings">
@@ -467,16 +482,27 @@
           <div><dt>群速度 <i>v</i><sub>g</sub><i>t</i>₀/<i>a</i></dt><dd><output id="mode-group-speed" aria-live="off"></output></dd></div>
         </dl>
         <div class="mode-next">
-          <button id="mode-apply" class="primary" type="button">帶入這個波數，開始散射實驗 ↓</button>
-          <small id="mode-width-note">原子鏈近景將水平位移放大 3 倍。</small>
+          <a href="#defect-modes">接著看雜質怎麼改變模態 ↓</a>
+          <button id="mode-apply" class="primary" type="button">用此中心波數做實驗 ↓</button>
+          <small>近景位移放大 3 倍。讀數取中心波數。實驗一律發射高斯波包，頻寬由下方設定。</small>
         </div>
       </div>
       <div class="panel principles">
         <article>
-          <h3>彈簧力決定簡正模態</h3>
-          <p>相鄰彈簧的伸縮差決定原子加速度。在一個行波模態中，各格點以同一角頻率 ω 振動，相鄰格點相差 <i>ka</i> 的相位。</p>
+          <h3>先選基底，描述原子怎麼一起動</h3>
+          <p>可以逐顆列出位移 <i>u</i><sub>n</sub>，也可以問「各種簡正模態各占多少？」簡正模態是運動方程的本徵振動，每個模態能以自己的頻率獨立振動。</p>
           <div class="formula" aria-label="原子質量乘以加速度等於彈簧常數乘以相鄰位移之和減兩倍本點位移"><i>M</i>ü<sub>n</sub> = <i>K</i>(<i>u</i><sub>n+1</sub> + <i>u</i><sub>n−1</sub> − 2<i>u</i><sub>n</sub>)</div>
-          <p>代入 <i>u</i><sub>n</sub> = <i>A</i> cos(<i>kna</i> − ω<i>t</i>)，得到圖上的正波數色散曲線 ω<i>t</i>₀ = 2 sin(<i>ka</i>/2)。</p>
+          <p>均勻無限鏈可用行波作基底。代入 <i>u</i><sub>n</sub> = <i>A</i> cos(<i>kna</i> − ω<i>t</i>)，得 ω<i>t</i>₀ = 2 |sin(<i>ka</i>/2)|，其中 <i>t</i>₀ = √(<i>M</i>/<i>K</i>)。</p>
+        </article>
+        <article>
+          <h3>再選係數，讓波包從左側出發</h3>
+          <p>單一行波遍及整條鏈，很難指定何時撞上雜質。取一群相近的正波數，給它們高斯分布的振幅，讓波峰在出發點對齊。遠處各波大多互相抵消，振動就集中成一包。</p>
+          <div class="formula"><i>u</i><sub>n</sub>(<i>t</i>) = Σ<sub>k&gt;0</sub> <i>A</i><sub>k</sub> cos[<i>ka</i>(<i>n</i> − <i>n</i>₀) − ω<sub>k</sub><i>t</i>]</div>
+          <p>還要指定每顆原子的<strong>初速</strong>。依右行波對時間微分設定初速，整包才會往右走。若初速全為零，同樣的位移在均勻鏈上會分成左右兩包。</p>
+          <details>
+            <summary>模擬如何用這個式子發射聲波？</summary>
+            <p><i>n</i>₀ 是出發格點。令 <i>t</i> = 0，每個成分給出 <i>A</i><sub>k</sub> cos[<i>ka</i>(<i>n</i> − <i>n</i>₀)] 的位移和 +ω<sub>k</sub><i>A</i><sub>k</sub> sin[<i>ka</i>(<i>n</i> − <i>n</i>₀)] 的初速。將各成分相加後，三條長鏈都從這組初始條件出發。此後只依各原子的質量與彈簧受力更新運動。</p>
+          </details>
         </article>
         <article>
           <h3>量子化後，增加一級就是一個聲子</h3>
@@ -486,22 +512,45 @@
             <small>↑ 增加一個聲子的能量為 ℏω</small>
             <div class="level"><span>0 個聲子</span><span>ℏω/2 · 零點能</span></div>
           </div>
-          <p>能階中的 ω 就是色散圖上選到的角頻率。換一個波數時，能階的間隔也會改變。</p>
-        </article>
-        <article>
-          <h3>一束相近的波數把振動集中成波包</h3>
-          <p>相近的模態在一段晶格內同相疊加，形成局部的振動。看波峰時讀相速度 <i>v</i><sub>p</sub> = ω/<i>k</i>，追蹤虛線包絡時讀群速度 <i>v</i><sub>g</sub> = dω/d<i>k</i>。把波數往右拉，切線變平，包絡移動也變慢。</p>
+          <p>動畫畫的是古典位移。波包有許多波數，光看它的外形無法判斷有幾個聲子。</p>
         </article>
       </div>
     </div>
-    <p class="scatter-bridge"><strong>接到雜質散射。</strong> 中央原子換成 <i>M</i> + Δ<i>M</i> 後，同樣的彈簧力會產生不同的加速度。散射是彈性的，同一頻率的成分可向左反射或向右透射。下方模擬用古典位移呈現這個過程，能量條加總原子的動能與彈簧位能。 <a href="https://www-thphys.physics.ox.ac.uk/people/SteveSimon/texmlhtml/LectureNotes.html">固態物理講義 §8</a></p>
+    <section id="defect-modes" class="panel foundation-grid defect-lesson" aria-labelledby="defect-heading">
+      <div>
+        <div class="heading-row">
+          <h3 id="defect-heading">換掉中央原子，哪些模態會變？</h3>
+          <div class="switches" role="group" aria-label="選擇三原子鏈的簡正模態">
+            <button data-mode-index="1" aria-pressed="true">低頻</button>
+            <button data-mode-index="2" aria-pressed="false">中央波節</button>
+            <button data-mode-index="3" aria-pressed="false">高頻</button>
+          </div>
+        </div>
+        <p>先看兩端固定、只有三顆可動原子的例子。箭頭是同一瞬間的相對位移，每列最長箭頭等長。中央質量跟著下方實驗設定。</p>
+        <canvas id="defect-plot" role="img" aria-describedby="defect-note"></canvas>
+        <p id="defect-note" aria-live="polite"></p>
+      </div>
+      <div>
+        <h3>含雜質的整條鏈也有自己的聲子</h3>
+        <p>中央質量改變後，平移一格不再等價。單一 <i>k</i> 通常無法描述整條鏈的模態。把新質量填進質量矩陣 <b>M</b>，保留彈簧的力常數矩陣 Φ，重新求解</p>
+        <p class="formula">Φ <b>e</b><sub>s</sub> = ω<sub>s</sub>² <b>M e</b><sub>s</sub></p>
+        <p>每個解給出振型 <b>e</b><sub>s</sub> 和頻率 ω<sub>s</sub>。把這個模態量子化，多一個聲子就多 ℏω<sub>s</sub> 的能量。用 <i>s</i> 標記模態即可。</p>
+        <details>
+          <summary>怎麼從原子位移換到新基底？</summary>
+          <p>三顆原子的 <b>M</b> = diag(<i>M</i>, <i>M</i> + Δ<i>M</i>, <i>M</i>)。Φ 的對角元素為 2<i>K</i>，相鄰元素為 −<i>K</i>，其餘為零。將 <b>u</b> = <b>e</b> cos(ω<i>t</i>) 代入 <b>M</b> <b>ü</b> = −Φ <b>u</b> 就得到上式。</p>
+          <p>對角化對稱矩陣 <b>M</b><sup>−1/2</sup> Φ <b>M</b><sup>−1/2</sup>，把正交歸一的本徵向量左乘 <b>M</b><sup>−1/2</sup> 得 <b>e</b><sub>s</sub>。此時 <b>e</b><sub>s</sub>ᵀ <b>M e</b><sub>j</sub> = δ<sub>sj</sub>。</p>
+          <p>模態座標 <i>Q</i><sub>s</sub> = <b>e</b><sub>s</sub>ᵀ <b>M u</b>，速度也同樣投影。各 <i>Q</i><sub>s</sub> 獨立做簡諧振動，再以 <b>u</b> = Σ<sub>s</sub> <i>Q</i><sub>s</sub> <b>e</b><sub>s</sub> 還原。<a href="https://phonopy.github.io/phonopy/formulation.html#dynamical-matrix">質量加權的動力矩陣</a> · <a href="https://www-thphys.physics.ox.ac.uk/people/SteveSimon/texmlhtml/LectureNotes.html">固態物理講義 §8</a></p>
+        </details>
+        <p><strong>那為何還會散射？</strong> 在整條鏈的新基底裡，各模態獨立振動。實驗改在遠離雜質的均勻區，用當地的行波基底比較入射與出射。若原先只有 +<i>k</i>，碰撞後多了同頻的 −<i>k</i>，就看到了反射。</p>
+      </div>
+    </section>
   </section>
 
   <nav class="guide" id="experiment-guide" aria-label="實驗導覽">
     <ol>
       <li><button id="guide-start" class="guide-step" aria-current="step"><span>01</span><span><strong>看入射波包</strong><small>對照位移圖與原子運動</small></span></button></li>
       <li><button id="guide-impact" class="guide-step"><span>02</span><span><strong>看波包撞上雜質</strong><small>依群速度定位中央近景</small></span></button></li>
-      <li><button id="guide-result" class="guide-step"><span>03</span><span><strong>量測並讀結果</strong><small>等波包分離，解讀能量與相位</small></span></button></li>
+      <li><button id="guide-result" class="guide-step"><span>03</span><span><strong>量測並讀結果</strong><small>在左右行波譜中辨認聲子散射</small></span></button></li>
     </ol>
   </nav>
 
@@ -511,7 +560,7 @@
         <h2 id="experiment-heading" tabindex="-1">三組同步對照</h2>
         <div class="stage-state"><output id="clock" aria-live="off">t/t₀ 0.0</output><span id="stage-status" role="status">準備入射</span></div>
       </div>
-      <p class="stage-copy">每條曲線是同一時刻各格點的水平位移。中央虛線標出雜質，細虛線標出固定的探針。</p>
+      <p class="stage-copy">三組都從左側發射相同的縱向聲波包。曲線的高度表示原子沿鏈的水平位移，中央虛線是待測原子，細虛線是探針。碰撞後留意左側有沒有一包往回走。</p>
       <div class="stage-actions">
         <button id="stage-next" type="button">下一步，看波包抵達雜質 ↓</button>
         <a id="elastic-link" href="#elastic-scattering" hidden>在色散圖找左右行波 ↓</a>
@@ -600,7 +649,7 @@
     <div class="section-heading">
       <span class="section-kicker">讀結果</span>
       <h2 id="measure-heading" tabindex="-1">能量去了哪裡？波形改變了什麼？</h2>
-      <p>先看能量分往哪一側，再用兩個固定探針解讀波峰與到達時間。</p>
+      <p>從能量條讀整包的反射與透射比例，再看左右行波譜辨認散射，最後用探針比較波峰與到達時間。</p>
     </div>
     <div class="results-grid insights">
       <div class="panel energy-panel">
@@ -622,6 +671,33 @@
         <p id="interpret-prediction" hidden></p>
       </div>
     </div>
+    <section class="results-grid insights" id="direction-panel" hidden aria-labelledby="direction-title">
+      <div class="panel direction-lesson">
+        <div class="heading-row">
+          <h3 id="direction-title">把出射波拆回左右行波</h3>
+          <div class="switches" role="group" aria-label="選擇要檢視行波譜的晶格">
+            <button data-direction-case="0" aria-pressed="false">無雜質</button>
+            <button data-direction-case="1" aria-pressed="true">重雜質</button>
+            <button data-direction-case="2" aria-pressed="false">輕雜質</button>
+          </div>
+        </div>
+        <canvas id="direction-plot" role="img" aria-label="同一尺度放大負、正波數附近的左行與右行能量譜" aria-describedby="direction-note"></canvas>
+        <p id="direction-note" aria-live="polite"></p>
+        <details>
+          <summary>只看一張位移圖，能判斷方向嗎？</summary>
+          <p>同樣的波形可以向左或向右跑。實位移的傅立葉振幅在 ±<i>k</i> 必定對稱，還得看速度。取 <i>q</i> = <i>ka</i> &gt; 0，以 exp(−i<i>qn</i>) 對位移和速度分別求和，得到 <i>U</i>、<i>V</i>。</p>
+          <p>波包分離後，使用均勻鏈的 ω(<i>q</i>)。右行能量譜正比於 |ω<i>U</i> + i<i>V</i>|²，左行正比於 |ω<i>U</i> − i<i>V</i>|²。圖中放大兩個中心各自前後 3.5 個振幅譜標準差，共用入射譜峰值作單位。</p>
+        </details>
+      </div>
+      <div class="panel reading-panel">
+        <h3>這和單一聲子的散射有什麼關係？</h3>
+        <p>雜質原子也會振動。由於質量與彈簧常數不隨時間改變，且作用力是線性的，散射保持頻率。若從左側送入一個能量 ℏω 的聲子，出射態是兩個方向的疊加。</p>
+        <p class="phonon-state" aria-label="一個右行聲子入射，出射態是反射振幅 r 乘以左行態，加上透射振幅 t 乘以右行態">|1<sub>+k</sub>⟩<sub>in</sub> → <i>r</i> |1<sub>−k</sub>⟩<sub>out</sub> + <i>t</i> |1<sub>+k</sub>⟩<sub>out</sub></p>
+        <p>兩側是相同的均勻鏈，左右行波的群速大小相同。由<a href="#theory">散射振幅</a>得到反射機率 |<i>r</i>|² 和透射機率 |<i>t</i>|²。</p>
+        <p id="one-phonon" aria-live="polite"></p>
+        <p>單次理想偵測只會在一側收到整份 ℏω。重複準備相同的單聲子入射態，才能統計這兩個機率。<a href="https://arxiv.org/abs/1811.02732">聲子散射的行波描述</a></p>
+      </div>
+    </section>
     <div class="results-grid">
       <div class="panel result-panel">
         <h3>散射係數</h3>
@@ -898,7 +974,7 @@ const Phonon = (() => {
 
     sample();
     return {
-      config, q0, width, delta, systems, modes, times,
+      config, q0, width, delta, systems, modes, times, initial,
       get time() { return step * dt; },
       get done() { return step === stopStep; },
       advance(steps) {
@@ -991,7 +1067,49 @@ const Phonon = (() => {
     });
   }
 
-  return {analytic, createRun, measure, omega, spectrum, weightedReflectance, wrapPhase};
+  // Fixed ends, three moving masses (1, mass, 1), unit springs.
+  function shortChainMode(mass, index) {
+    if (index === 2) return {frequency: Math.SQRT2, shape: [1, 0, -1]};
+    const root = Math.hypot(1, mass);
+    const lambda = index === 1 ? 2 / (1 + mass + root) : (1 + mass + root) / mass;
+    const shape = [1, 2 - lambda, 1];
+    const scale = Math.max(1, Math.abs(shape[1]));
+    return {frequency: Math.sqrt(lambda), shape: shape.map(x => x / scale)};
+  }
+
+  // Positive-frequency components at +q and -q. A common spatial phase
+  // from indexing the array at its left end cancels in the squared modulus.
+  function travelingEnergy({position, velocity}, q) {
+    const cosStep = Math.cos(q);
+    const sinStep = Math.sin(q);
+    let ur = 0, ui = 0, vr = 0, vi = 0;
+    let cosine = 1, sine = 0;
+    for (let n = 0; n < position.length; n++) {
+      ur += position[n] * cosine;
+      ui -= position[n] * sine;
+      vr += velocity[n] * cosine;
+      vi -= velocity[n] * sine;
+      const next = cosine * cosStep - sine * sinStep;
+      sine = sine * cosStep + cosine * sinStep;
+      cosine = next;
+    }
+    const w = omega(q);
+    return {
+      right: (w * ur - vi) ** 2 + (w * ui + vr) ** 2,
+      left: (w * ur + vi) ** 2 + (w * ui - vr) ** 2,
+    };
+  }
+
+  function directionSpectra(run) {
+    return Array.from({length: 113}, (_, i) => {
+      const q = run.q0 + (i - 56) * run.width / 16;
+      return {q, incident: travelingEnergy(run.initial, q),
+        outgoing: run.systems.map(system => travelingEnergy(system, q))};
+    });
+  }
+
+  return {analytic, createRun, directionSpectra, measure, omega, shortChainMode, spectrum,
+    travelingEnergy, weightedReflectance, wrapPhase};
 })();
 </script>
 <script>
@@ -1008,7 +1126,12 @@ const Phonon = (() => {
   const rails = [$("wave-number"), $("mass-difference"), $("bandwidth")];
   const [lattice, atoms, trace, sweep] = ["lattice-plot", "atom-plot", "trace-plot", "sweep-plot"].map($);
   const [elasticPlot, phaseVector] = ["elastic-plot", "phase-vector"].map($);
-  const [modeWave, modeBand] = ["mode-wave", "mode-band"].map($);
+  const [modeWave, modeBand, modeSpectrum] = ["mode-wave", "mode-band", "mode-spectrum"].map($);
+  const defectButtons = [...document.querySelectorAll("[data-mode-index]")];
+  const directionButtons = [...document.querySelectorAll("[data-direction-case]")];
+  let defectMode = 1;
+  let directionCase = 1;
+  let directions = null;
   const guideButtons = ["guide-start", "guide-impact", "guide-result"].map($);
   const caseButtons = [...document.querySelectorAll("[data-atom-case]")];
   const regionButtons = [...document.querySelectorAll("[data-atom-view]")];
@@ -1034,7 +1157,7 @@ const Phonon = (() => {
   let atomView = "packet";
   let lastFrame = null;
   let framePending = false;
-  const modeDemo = {q: 1.8, packet: false, time: 0, playing: false, frame: null, previous: null};
+  const modeDemo = {q: 1.8, view: "single", time: 0, playing: false, frame: null, previous: null};
   const tutorialGreen = "#89e4c5";
   const tutorialAmber = "#ffc390";
 
@@ -1051,6 +1174,8 @@ const Phonon = (() => {
     lastFrame = null;
     run = Phonon.createRun(configuration);
     result = null;
+    directions = null;
+    drawDefectModes();
     updateTraceText();
     $("wave-value").value = run.q0.toFixed(2);
     $("delta-value").value = run.delta.toFixed(2);
@@ -1058,7 +1183,7 @@ const Phonon = (() => {
     $("heavy-mass").textContent = (1 + run.delta).toFixed(2) + " M";
     $("light-mass").textContent = (1 - run.delta).toFixed(2) + " M";
     $("elastic-note").textContent = "虛線連起 ka = ±" + run.q0.toFixed(2)
-      + " 的同頻成分。反射可沿左行斜率傳開，入射與透射沿右行斜率傳開。實際反射強度由質量差決定。";
+      + " 的同頻成分。斜率標出可走的方向。要確認是否真的有波轉向，完成量測後，比較無雜質與重雜質的左行能量譜。";
     if (!scanned) $("scan-status").textContent = "圖中的解析曲線使用目前入射波包的能量頻譜。";
     renderResults();
     refreshButtons();
@@ -1301,6 +1426,49 @@ const Phonon = (() => {
     line(c, to - direction * 3, y + 2.2, to, y, color);
   }
 
+  function drawDefectModes() {
+    const canvas = $("defect-plot");
+    const {c, w, h} = fitCanvas(canvas);
+    if (w < 140) return;
+    for (const button of defectButtons) {
+      button.setAttribute("aria-pressed", Number(button.dataset.modeIndex) === defectMode);
+    }
+    const left = 62, right = w - 60;
+    const spacing = (right - left) / 4;
+    const row = (h - 25) / 3;
+    const description = [];
+    label(c, "中央質量", 0, 13, {size: 11});
+    label(c, "振型  eₛ", (left + right) / 2, 13, {align: "center"});
+    label(c, "ωₛ t₀", w - 3, 13, {align: "right"});
+    run.systems.forEach(({mass}, i) => {
+      const {frequency, shape} = Phonon.shortChainMode(mass, defectMode);
+      const top = 25 + i * row;
+      const y = top + row * .63;
+      const color = colors[i];
+      line(c, 0, top, w, top, "#d3dcd7");
+      label(c, names[i], 0, y - 13, {color});
+      label(c, mass.toFixed(2) + " M", 0, y + 4, {numbers: true, size: 11});
+      label(c, frequency.toFixed(3), w - 3, y - 6, {align: "right", numbers: true, color, size: 13});
+      for (const wall of [left, right]) line(c, wall, y - 10, wall, y + 10, "#758e97", 3);
+      for (let j = 0; j < 4; j++) spring(c, left + j * spacing, left + (j + 1) * spacing, y);
+      shape.forEach((value, j) => {
+        const x = left + (j + 1) * spacing;
+        circle(c, x, y, j === 1 ? 6 * Math.sqrt(mass) : 6, j === 1 ? color : "#536c82");
+        const length = value * Math.min(48, spacing * .56);
+        if (length === 0) label(c, "0", x, y - 17, {color, align: "center", numbers: true});
+        else arrow(c, x, y - 17, x + length, y - 17, color, 2, Math.min(6, Math.abs(length) * .65));
+      });
+      description.push(names[i] + " ωₛt₀ = " + frequency.toFixed(3) + "，相對位移 " + shape.map(x => x.toFixed(2)).join("、"));
+    });
+    canvas.setAttribute("aria-label", description.join("。"));
+    $("defect-note").textContent = run.delta === 0
+      ? "質量差為零，三列的振型與頻率完全重合。調大下方的質量差再比較。"
+      : defectMode === 2
+        ? "兩側反向振動，作用在中央的力剛好抵消。中央始終靜止，換質量也不改變這個模態的頻率。"
+        : (defectMode === 1 ? "三顆原子同向振動。" : "中央和兩側反向振動。")
+          + "中央也在動，換重會降低頻率，換輕則提高頻率。再試「中央波節」。";
+  }
+
   function modeReadings() {
     const omega = Phonon.omega(modeDemo.q);
     return {omega, phaseSpeed: omega / modeDemo.q, groupSpeed: Math.cos(modeDemo.q / 2)};
@@ -1319,16 +1487,18 @@ const Phonon = (() => {
     setModePlaying(false);
   }
 
-  function setModeView(packet) {
-    modeDemo.packet = packet;
-    $("mode-single").setAttribute("aria-pressed", !packet);
-    $("mode-packet").setAttribute("aria-pressed", packet);
-    $("mode-caption").textContent = packet
-      ? "實線是波包的位移，橘色虛線是振幅包絡。播放後比較實線波峰和包絡中心的移動。色散圖的淡色帶標出中心波數兩側各一個振幅譜標準差。"
-      : "單一模態延展在整條鏈上。播放時，各格點以同一頻率水平振動，波峰以相速度向右移動。色散圖上的切線斜率可預測這個波數附近的波包速度。";
-    $("mode-width-note").textContent = packet
-      ? "示意圖使用較寬的波數譜。帶入實驗的是中心波數。"
-      : "原子鏈近景將水平位移放大 3 倍。";
+  const modeCaptions = {
+    single: "上圖只有一根線，代表只激發一個右行模態。播放時，每顆原子都在振動，波峰以相速度 ω/k 向右走。試著加入第二個波數。",
+    pair: "兩個相近波數等量疊加。波峰對齊時增強，波峰遇到波谷時抵消。橘色虛線圈出反覆出現的拍，還沒辦法只留下一包。色散圖上兩個亮點是實際選用的模態。",
+    packet: "用高斯振幅譜疊成一包。實線波峰以接近 ω₀/k₀ 的速度前進，橘色虛線是振幅包絡，中心約以群速度 dω/dk 移動。把波數往右拉，色散曲線的切線變平，包絡也變慢。示意頻寬較實驗寬。",
+  };
+
+  function setModeView(view) {
+    modeDemo.view = view;
+    for (const key of Object.keys(modeCaptions)) {
+      $("mode-" + key).setAttribute("aria-pressed", key === view);
+    }
+    $("mode-caption").textContent = modeCaptions[view];
     restartMode();
   }
 
@@ -1344,11 +1514,36 @@ const Phonon = (() => {
     return Math.min(.16, q / 5, (Math.PI - q) / 5);
   }
 
-  function modeSamples() {
-    const {q, packet, time} = modeDemo;
-    const launch = packet ? 12 : 0;
-    const modes = packet ? Phonon.spectrum(q, demoSpectrumWidth(q), 48)
-      : [{q, amplitude: 1, frequency: Phonon.omega(q)}];
+  function demoModes() {
+    const {q, view} = modeDemo;
+    const width = demoSpectrumWidth(q);
+    if (view === "packet") return Phonon.spectrum(q, width, 48);
+    const waveNumbers = view === "pair" ? [q - width, q + width] : [q];
+    return waveNumbers.map(k => ({q: k, amplitude: 1, frequency: Phonon.omega(k)}));
+  }
+
+  function drawModeSpectrum(modes) {
+    const {c, w, h} = fitCanvas(modeSpectrum);
+    if (w < 100) return;
+    const x = q => 18 + (w - 36) * q / Math.PI;
+    const bottom = h - 21;
+    label(c, "右行模態的相對振幅", 9, 12, {color: "#d2e1e7", size: 12});
+    label(c, "波數 ka", w - 9, 12, {color: "#aec6ce", size: 11, align: "right"});
+    for (const [q, tick] of [[0, "0"], [Math.PI / 2, "π/2"], [Math.PI, "π"]]) {
+      line(c, x(q), 24, x(q), bottom, "#365563");
+      label(c, tick, x(q), bottom + 11, {color: "#aec6ce", size: 11, align: "center"});
+    }
+    line(c, x(0), bottom, x(Math.PI), bottom, "#73909c");
+    for (const {q, amplitude} of modes) {
+      const y = bottom - (bottom - 27) * amplitude;
+      line(c, x(q), bottom, x(q), y, tutorialGreen, modes.length > 2 ? 1.7 : 2.5);
+      if (modes.length <= 2) circle(c, x(q), y, 3, tutorialGreen);
+    }
+  }
+
+  function modeSamples(modes) {
+    const {view, time} = modeDemo;
+    const launch = view === "single" ? 0 : 12;
     const total = modes.reduce((sum, item) => sum + item.amplitude, 0);
     const samples = [];
     for (let n = -21; n <= 21; n++) {
@@ -1364,20 +1559,21 @@ const Phonon = (() => {
     return samples;
   }
 
-  function drawModeWave() {
+  function drawModeWave(modes) {
     const {c, w, h} = fitCanvas(modeWave);
     if (w < 100) return;
-    const samples = modeSamples();
+    const samples = modeSamples(modes);
     const {groupSpeed} = modeReadings();
-    const center = modeDemo.packet ? Math.round(-12 + modeDemo.time * groupSpeed) : 0;
+    const hasEnvelope = modeDemo.view !== "single";
+    const center = hasEnvelope ? Math.round(-12 + modeDemo.time * groupSpeed) : 0;
     const left = 22;
     const axis = h * .34;
     const atomRow = h * .79;
     const x = n => left + (n + 21) * (w - 2 * left) / 42;
     const y = value => axis - (h * 2.6) * value;
     label(c, "格點位移 / a", 8, 12, {color: "#d2e1e7", size: 11});
-    label(c, modeDemo.packet ? "虛線＝包絡" : "單一波數", w - 8, 12, {
-      color: modeDemo.packet ? tutorialAmber : "#aec6ce", align: "right", size: 11,
+    label(c, hasEnvelope ? "虛線＝包絡" : "單一波數", w - 8, 12, {
+      color: hasEnvelope ? tutorialAmber : "#aec6ce", align: "right", size: 11,
     });
     c.fillStyle = "#24424b";
     c.fillRect(x(center - 5), 24, x(center + 5) - x(center - 5), h * .43);
@@ -1396,7 +1592,7 @@ const Phonon = (() => {
       c.stroke();
       c.setLineDash([]);
     };
-    if (modeDemo.packet) {
+    if (hasEnvelope) {
       path(sample => sample.envelope, tutorialAmber, [4, 3]);
       path(sample => -sample.envelope, tutorialAmber, [4, 3]);
       line(c, x(center), 24, x(center), h * .55, "#a16e49");
@@ -1422,11 +1618,11 @@ const Phonon = (() => {
     label(c, "n", w - 6, h - 8, {color: "#b1c6ce", align: "right", numbers: true, size: 10});
   }
 
-  function drawModeBand() {
+  function drawModeBand(modes) {
     const {c, w, h} = fitCanvas(modeBand);
     if (w < 100) return;
     const {omega, groupSpeed} = modeReadings();
-    const {q, packet} = modeDemo;
+    const {q, view} = modeDemo;
     const left = 27;
     const right = w - 13;
     const top = 25;
@@ -1435,7 +1631,7 @@ const Phonon = (() => {
     const y = value => bottom - value * (bottom - top) / 2.14;
     label(c, "色散 ωt₀", 8, 12, {color: "#d2e1e7", size: 11});
     label(c, "切線 ↗", w - 8, 12, {color: tutorialAmber, align: "right", size: 11});
-    if (packet) {
+    if (view === "packet") {
       const width = demoSpectrumWidth(q);
       c.fillStyle = "#2f5256";
       c.fillRect(x(q - width), top, x(q + width) - x(q - width), bottom - top);
@@ -1463,7 +1659,9 @@ const Phonon = (() => {
     line(c, x(q - tangent), y(omega - groupSpeed * tangent), x(q + tangent), y(omega + groupSpeed * tangent), tutorialAmber, 1.35);
     line(c, x(q), y(omega), x(q), bottom, "#af9276");
     c.setLineDash([]);
-    circle(c, x(q), y(omega), 3.8, tutorialAmber);
+    if (view === "pair") {
+      for (const mode of modes) circle(c, x(mode.q), y(mode.frequency), 3.5, tutorialGreen);
+    } else circle(c, x(q), y(omega), 3.8, tutorialAmber);
   }
 
   function queueModeFrame() {
@@ -1476,7 +1674,7 @@ const Phonon = (() => {
       const elapsed = modeDemo.previous === null ? 0 : Math.min(.035, (now - modeDemo.previous) / 1000);
       modeDemo.previous = now;
       modeDemo.time += 7 * elapsed;
-      if (modeDemo.packet) {
+      if (modeDemo.view !== "single") {
         const limit = 24 / modeReadings().groupSpeed;
         if (modeDemo.time >= limit) {
           modeDemo.time = limit;
@@ -1485,13 +1683,16 @@ const Phonon = (() => {
         }
       }
     }
-    drawModeWave();
-    drawModeBand();
+    const modes = demoModes();
+    drawModeSpectrum(modes);
+    drawModeWave(modes);
+    drawModeBand(modes);
     if (modeDemo.playing) queueModeFrame();
   }
 
   function drawAtoms(window) {
     const {c, w, h} = fitCanvas(atoms);
+    if (w <= 40 || !h) return;
     const {first, last} = window;
     const system = run.systems[atomCase];
     const sites = Array.from({length: last - first + 1}, (_, i) => first + i);
@@ -1903,6 +2104,71 @@ const Phonon = (() => {
     });
   }
 
+  function drawDirections() {
+    if (!directions || !measurementReady) return;
+    const {c, w, h} = fitCanvas($("direction-plot"));
+    if (w < 160) return;
+    for (const button of directionButtons) {
+      button.setAttribute("aria-pressed", Number(button.dataset.directionCase) === directionCase);
+    }
+    const peak = Math.max(...directions.map(point => point.incident.right));
+    const top = 41, bottom = h - 30, gap = 16;
+    const width = (w - 31 - gap) / 2;
+    const y = energy => bottom - (bottom - top) * energy / peak;
+    label(c, "相對能量譜", 0, 12, {size: 11});
+    label(c, "虛線為入射譜", w, 12, {align: "right", size: 11});
+    for (const direction of ["left", "right"]) {
+      const leftward = direction === "left";
+      const color = leftward ? "#a95319" : "#137566";
+      const start = leftward ? 28 : 28 + width + gap;
+      const x = i => start + width * (leftward ? 1 - i / (directions.length - 1) : i / (directions.length - 1));
+      label(c, leftward ? "← 左行" : "右行 →", start + width / 2, 28, {align: "center", color});
+      for (const fraction of [0, .5, 1]) {
+        const py = y(fraction * peak);
+        line(c, start, py, start + width, py, "#cbd8d2");
+        if (leftward) label(c, String(fraction), start - 5, py, {align: "right", size: 11, numbers: true});
+      }
+      const center = (leftward ? "−" : "+") + run.q0.toFixed(2);
+      label(c, "ka " + center, start + width / 2, bottom + 18, {align: "center", size: 11, numbers: true});
+      if (width >= 150) {
+        for (const i of [0, directions.length - 1]) {
+          const tick = (leftward ? "−" : "+") + directions[i].q.toFixed(2);
+          label(c, tick, x(i), bottom + 18, {align: x(i) === start ? "left" : "right", numbers: true, size: 10});
+        }
+      }
+      line(c, start + width / 2, top, start + width / 2, bottom + 4, "#cbd8d2");
+      for (const incident of [false, true]) {
+        c.beginPath();
+        directions.forEach((point, i) => {
+          const value = (incident ? point.incident : point.outgoing[directionCase])[direction];
+          if (i === 0) c.moveTo(x(i), y(value));
+          else c.lineTo(x(i), y(value));
+        });
+        c.lineWidth = incident ? 1.5 : 2.2;
+        c.strokeStyle = incident ? "#536c82" : color;
+        c.setLineDash(incident ? [4, 4] : []);
+        c.stroke();
+        if (!incident) {
+          c.lineTo(x(directions.length - 1), bottom);
+          c.lineTo(x(0), bottom);
+          c.fillStyle = leftward ? "#a953192b" : "#1375662b";
+          c.fill();
+        }
+      }
+      c.setLineDash([]);
+    }
+    const eta = run.systems[directionCase].eta;
+    const {R, T} = Phonon.analytic(run.q0, eta);
+    const mid = directions[(directions.length - 1) / 2];
+    const ratio = mid.outgoing[directionCase].left / mid.incident.right;
+    $("direction-note").textContent = names[directionCase] + "組在 −k₀ 的出射譜強度為 +k₀ 入射值的 "
+      + percentage(ratio) + "%。" + (eta === 0 ? "均勻鏈幾乎全向右傳，左邊貼近零。"
+        : "這是用位移和速度量到的單頻反射率，可和單聲子解析值比較。上方整包的 "
+          + percentage(result[directionCase].R) + "% 則涵蓋各頻率，依入射能量加權。");
+    $("one-phonon").textContent = "以" + names[directionCase] + "組的中心波數 k₀a = " + run.q0.toFixed(2)
+      + " 為例，單頻解析解給出的單聲子反射機率為 " + percentage(R) + "%，透射機率為 " + percentage(T) + "%。";
+  }
+
   function renderReading(check) {
     energyRows.forEach((meters, i) => {
       for (const {key, bar, value} of meters) {
@@ -1913,6 +2179,11 @@ const Phonon = (() => {
     });
     const ready = Boolean(result && check.separated);
     measurementReady = ready;
+    $("direction-panel").hidden = !ready;
+    if (ready) {
+      directions ??= Phonon.directionSpectra(run);
+      drawDirections();
+    }
     const hasContrast = ready && run.delta > 0;
     if (ready) renderArrival();
     syncTraceDiagrams();
@@ -2078,7 +2349,7 @@ const Phonon = (() => {
     },
     complete: {
       step: 2, heading: "波包已分離，現在可比較",
-      body: "用「量測並讀結果」對照左右兩側的能量，再放大探針圖找出重、輕雜質的波峰差異。",
+      body: "按「量測並讀結果」，在左右行波譜切換無雜質和重雜質。比較 −k₀ 附近是否出現新的譜峰，再從探針圖看波峰差異。",
     },
   };
 
@@ -2344,15 +2615,24 @@ const Phonon = (() => {
     resetRun();
   }
 
-  $("mode-single").addEventListener("click", () => setModeView(false));
-  $("mode-packet").addEventListener("click", () => setModeView(true));
+  for (const view of Object.keys(modeCaptions)) {
+    $("mode-" + view).addEventListener("click", () => setModeView(view));
+  }
+  for (const button of defectButtons) button.addEventListener("click", () => {
+    defectMode = Number(button.dataset.modeIndex);
+    drawDefectModes();
+  });
+  for (const button of directionButtons) button.addEventListener("click", () => {
+    directionCase = Number(button.dataset.directionCase);
+    drawDirections();
+  });
   $("mode-q").addEventListener("input", event => {
     modeDemo.q = Number(event.target.value);
     updateModeReadings();
     restartMode();
   });
   $("mode-play").addEventListener("click", () => {
-    if (modeDemo.packet && modeDemo.time >= 24 / modeReadings().groupSpeed) modeDemo.time = 0;
+    if (modeDemo.view !== "single" && modeDemo.time >= 24 / modeReadings().groupSpeed) modeDemo.time = 0;
     setModePlaying(!modeDemo.playing);
   });
   $("mode-rewind").addEventListener("click", restartMode);
@@ -2459,11 +2739,13 @@ const Phonon = (() => {
 
   resetRun();
   updateModeReadings();
-  setModeView(false);
+  setModeView("single");
   const resize = new ResizeObserver(queueFrame);
   const modeResize = new ResizeObserver(queueModeFrame);
   for (const canvas of [lattice, atoms, trace, sweep, elasticPlot, phaseVector]) resize.observe(canvas);
-  for (const canvas of [modeWave, modeBand]) modeResize.observe(canvas);
+  for (const canvas of [modeWave, modeBand, modeSpectrum]) modeResize.observe(canvas);
+  new ResizeObserver(drawDefectModes).observe($("defect-plot"));
+  new ResizeObserver(drawDirections).observe($("direction-plot"));
 })();
 </script>
 </body>

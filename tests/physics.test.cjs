@@ -24,6 +24,60 @@ function close(actual, expected, tolerance) {
     'Expected ' + actual + ' to be within ' + tolerance + ' of ' + expected);
 }
 
+test('all three short-chain modes satisfy the mass-weighted eigenproblem', () => {
+  for (const mass of [.1, .4, 1, 1.6, 1.9]) {
+    const masses = [1, mass, 1];
+    const modes = [1, 2, 3].map(index => physics.shortChainMode(mass, index));
+    assert.ok(modes[0].frequency < modes[1].frequency && modes[1].frequency < modes[2].frequency);
+    close(modes[1].frequency, Math.SQRT2, 1e-14);
+    assert.equal(modes[1].shape[1], 0);
+    modes.forEach(({frequency, shape}, j) => {
+      close(Math.max(...shape.map(Math.abs)), 1, 1e-14);
+      shape.forEach((x, n) => {
+        const force = 2 * x - (shape[n - 1] ?? 0) - (shape[n + 1] ?? 0);
+        close(force, frequency ** 2 * masses[n] * x, 1e-13);
+      });
+      for (const other of modes.slice(0, j)) {
+        close(shape.reduce((sum, x, n) => sum + x * masses[n] * other.shape[n], 0), 0, 1e-13);
+      }
+    });
+  }
+});
+
+test('the velocity distinguishes opposite waves with identical displacement', () => {
+  const q = Math.PI / 4;
+  const position = Float64Array.from({length: 64}, (_, n) => Math.cos(q * n));
+  const velocity = position.map((_, n) => physics.omega(q) * Math.sin(q * n));
+  const forward = physics.travelingEnergy({position, velocity}, q);
+  const backward = physics.travelingEnergy({position, velocity: velocity.map(x => -x)}, q);
+  const released = physics.travelingEnergy({position, velocity: new Float64Array(64)}, q);
+  close(forward.left, 0, 1e-20);
+  close(backward.right, 0, 1e-20);
+  close(backward.left, forward.right, 1e-10);
+  close(released.left, forward.right / 4, 1e-10);
+  close(released.right, released.left, 1e-10);
+  assert.ok(forward.right > 0);
+});
+
+test('outgoing directional spectra match single-frequency scattering and packet energy', () => {
+  const run = physics.createRun(nominal);
+  run.advance(run.config.stopStep);
+  const spectra = physics.directionSpectra(run);
+  const measured = physics.measure(run);
+  const total = fn => spectra.reduce((sum, point) => sum + fn(point), 0);
+  const incident = total(p => p.incident.right);
+  assert.ok(total(p => p.incident.left) < 1e-12 * incident);
+  for (const [i, row] of measured.entries()) {
+    for (const sample of spectra.filter(p => Math.abs(p.q - nominal.q0) <= nominal.width + 1e-10)) {
+      const {R, T} = physics.analytic(sample.q, row.eta);
+      close(sample.outgoing[i].left / sample.incident.right, R, .001);
+      close(sample.outgoing[i].right / sample.incident.right, T, .001);
+    }
+    close(total(p => p.outgoing[i].left) / incident, row.R, .001);
+    close(total(p => p.outgoing[i].right) / incident, row.T, .001);
+  }
+});
+
 function checkEnergy(rows) {
   for (const row of rows) {
     assert.ok(row.maxDrift < 1e-3, 'Total-energy drift exceeds 0.1%.');

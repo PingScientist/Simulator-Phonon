@@ -14,6 +14,43 @@
 
 用相近的波數疊加出局部振動，可分別追蹤載波波峰與振幅包絡。波峰的相速度為 $\omega/k$，窄頻波包中心的群速度近似為 $d\omega/dk$。頁面的理論圖使用古典位移與同一條諧振色散，讓使用者對照波峰、包絡與色散斜率。波包帶入散射時沿用所選中心波數，頻寬由散射頁的設定決定。 [一維原子鏈的色散推導](https://lampz.tugraz.at/~hadley/ams_ss/book/phonons/1d/1dphonons.php)
 
+### 如何準備右行的聲波包
+
+均勻鏈上的行波是一組方便的基底。要讓波包在 $t=0$ 集中於左側的 $n_0$，取 $\theta_k=ka(n-n_0)$，讓所有成分在 $n=n_0$ 的相位相同。高斯振幅 $A_k$ 決定各波數的權重。由 $\cos(\theta_k-\omega_k t)$ 以及它對時間的導數得到
+
+$$
+u_n(0)=\sum_{k>0} A_k\cos\theta_k,\qquad
+\dot u_n(0)=\sum_{k>0}\omega_k A_k\sin\theta_k.
+$$
+
+只將速度反號就能把同一個初始位移改成左行波。若初速為零，則是左右行解各取一半。實驗以右行初始條件啟動，在含雜質的長鏈上直接求解牛頓方程，無須每一步都換回模態座標。
+
+### 雜質改變了哪一組基底
+
+令 $\mathsf M$ 為各格點質量組成的對角矩陣，$\Phi$ 為力常數矩陣。對固定端鏈的可動格點，$\Phi$ 對角為 $2K$，相鄰元素為 $-K$。解 $\Phi e_s=\omega_s^2\mathsf M e_s$ 時，可先將 $\mathsf M^{-1/2}\Phi\mathsf M^{-1/2}$ 對角化，再以 $\mathsf M^{-1/2}$ 左乘各正交歸一本徵向量，得到 $e_s$。[動力矩陣與位移算符](https://phonopy.github.io/phonopy/formulation.html#dynamical-matrix)
+
+$$
+e_s^\mathsf{T}\mathsf M e_j=\delta_{sj},\qquad Q_s=e_s^\mathsf{T}\mathsf M u,\qquad
+u=\sum_s e_s Q_s,\qquad H=\frac12\sum_s(\dot Q_s^2+\omega_s^2 Q_s^2).
+$$
+
+每個 $Q_s$ 都是獨立的諧振子。量子化後，增加一個該系統第 $s$ 模態的聲子會增加能量 $\hbar\omega_s$。整條鏈缺乏平移對稱性時，通常無法再用單一 $k$ 標記本徵振型。
+
+網站的固定端三原子範例取中央質量比 $\mu=1+\eta$。令 $\lambda=(\omega_s t_0)^2$，兩側同向的解有 $\lambda=(1+\mu\pm\sqrt{1+\mu^2})/\mu$ 且振型正比於 $(1,2-\lambda,1)$。兩側反向的解是 $(1,0,-1)$，中央受力抵消，$\lambda=2$ 對所有 $\mu$ 都成立。圖中的箭頭以每列最大位移歸一，僅比較相對位移。
+
+### 從長鏈的運動辨認聲子散射
+
+用整條諧鏈的精確模態描述，各模態的能量獨立守恆。散射問題另選遠處均勻晶格的行波作為入射和出射基底。在相同的左右介質中，兩個方向的群速度大小相同，單聲子的出射態可寫成 $r|1_{-k}\rangle_\mathrm{out}+t|1_{+k}\rangle_\mathrm{out}$，故反射和透射機率為 $|r|^2$、$|t|^2$。[以均勻區域的模態描述聲子散射](https://arxiv.org/abs/1811.02732)
+
+網頁繪製的是古典位移和能量。以 $q=ka>0$ 及 $e^{-iqn}$ 的慣例對位移和速度作空間傅立葉變換，記為 $U(q),V(q)$。右行時 $V=-i\omega U$，左行時 $V=+i\omega U$。實位移的正負波數振幅大小原本相等，加入速度才能區分傳播方向。
+
+$$
+S_\rightarrow(q)\propto|\omega U+iV|^2,\qquad
+S_\leftarrow(-q)\propto|\omega U-iV|^2.
+$$
+
+程式在波包分離且中央與邊界殘能通過檢查後，將初始和末態資料投影到均勻鏈行波。此時可忽略中央附近殘餘的非均勻性。圖中截取 $\pm q_0$ 各自前後 $3.5\sigma$，以入射右行譜峰值歸一。單頻數值反射率取 $S_\leftarrow^\mathrm{out}(-q_0)/S_\rightarrow^\mathrm{in}(q_0)$。整包反射率則直接加總左側能量，不依賴繪圖的波數取樣範圍。
+
 ## 解析解
 
 令 $q=ka\in(0,\pi)$，均勻鏈的色散為 $\omega t_0=2\sin(q/2)$，群速度為 $d\omega/dk$。採用時間因子 $e^{-i\omega t}$，在中央格點匹配位移得到 $t=1+r$。把左右平面波代入中央質量的運動方程可得
