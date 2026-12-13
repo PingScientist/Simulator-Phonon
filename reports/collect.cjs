@@ -34,6 +34,14 @@ function logSlope(points) {
 const nominal = {q0: 1.8, width: 0.045, delta: 0.6};
 const {run, rows} = simulate(nominal);
 const [control, heavy, light] = rows;
+// Keep the monoenergetic probability and the two different packet weights separate.
+const law = physics.scatteringLaw(run.modes, run.q0, heavy.eta);
+const packetTransmission = law.channels.reduce((sum, channel) => sum + channel.right, 0);
+if (Math.abs(law.classical - heavy.theory.R) > 1e-12 ||
+    Math.abs(law.packet + packetTransmission - 1) > 1e-12) {
+  throw new Error('Inconsistent wave packet normalization');
+}
+const detectorTrials = 10000; // Recorded run in docs/single-phonon.png
 const refined = simulate(nominal, {stepScale: 0.5, extraSites: 200});
 const [, wideHeavy, wideLight] = simulate({q0: 2.45, width: 0.085, delta: 0.9}).rows;
 const scan = [control];
@@ -104,6 +112,9 @@ const numbers = {
   LargeContrastPhaseGap: scanPhaseGaps.at(-1).toFixed(3),
   TheoreticalR: percent(heavy.theory.R),
   TheoreticalT: percent(heavy.theory.T),
+  MonoReflection: percent(law.single),
+  PacketReflection: percent(law.packet),
+  DetectorSE: percent(Math.sqrt(law.packet * (1 - law.packet) / detectorTrials)),
   TheoreticalPhiR: heavy.theory.phaseR.toFixed(3),
   TheoreticalPhiT: heavy.theory.phaseT.toFixed(3),
   TheoreticalDelay: heavy.theory.delay.toFixed(3),

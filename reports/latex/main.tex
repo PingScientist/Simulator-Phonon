@@ -50,18 +50,26 @@
 \end{center}
 
 \sectiontitle{一}{原子在原位附近振動，什麼在往右走？}
-把一排質量為 \(M\) 的原子用彈簧常數 \(K\) 的彈簧連起來，格距為 \(a\)。\(u_n\) 是第 \(n\) 顆原子離開平衡位置 \(na\) 的位移。發射波包後，原子輪流拉伸與壓縮相鄰彈簧，振動與能量便沿鏈傳遞。以 \(q=ka\)、\(t_0=\sqrt{M/K}\) 記波數與時間尺度。均勻鏈上的運動方程和行波解給出
+考慮格距 \(a\)、原子質量 \(M\)、彈簧常數 \(K\) 的一維諧振鏈 [1]。令 \(u_n\) 為原子偏離 \(na\) 的位移，\(q=ka\)，\(t_0=\sqrt{M/K}\)。均勻鏈可用行波作為簡正模態的基底，代入運動方程得到色散關係
 \begin{equation}
  M\ddot u_n=K(u_{n+1}+u_{n-1}-2u_n),\qquad
  u_n\propto e^{i(qn-\omega t)},\qquad \omega t_0=2\sin(q/2)\quad(0<q<\pi).
  \label{eq:dispersion}
 \end{equation}
-相近波數的行波疊成波包，原子在包絡經過時振動，包絡以群速度 \(v_g=\mathrm{d}\omega/\mathrm{d}k=(a/t_0)\cos(q/2)\) 移動。每個簡正模態量子化後有能階 \(E_N=(N+\tfrac12)\hbar\omega\)。每增加一個激發，就增加一個能量為 \(\hbar\omega\) 的聲子。模擬畫出古典位移，以同一條色散關係說明聲子的傳播。
+相近波數的行波在一處同相疊加、遠處大致抵消，形成局部波包。原子在原位附近振動，藉彈簧傳遞能量，窄頻包絡以群速度 \(v_g=\mathrm{d}\omega/\mathrm{d}k=(a/t_0)\cos(q/2)\) 前進。
 
+每個模態都是諧振子，量子化後 \(E_N=(N+\tfrac12)\hbar\omega\)。聲子是集體振動的能量量子，\(N\) 為聲子數。\(N=0\) 仍有零點能 \(\hbar\omega/2\)。在 \((|0\rangle+|1\rangle)/\sqrt2\) 態中，平均聲子數為 \(1/2\)，單次只會量到 \(0\) 或 \(1\)。只調平均能量無法保證聲子數。實驗可將超導量子位元的一份激發轉給晶格，製備單聲子 [2]。
 \begin{center}
-\begin{tikzpicture}[x=.94cm,y=1cm,>=stealth,font=\fontsize{9.5}{13}\selectfont,
+\begin{tikzpicture}[x=.88cm,y=1cm,>=stealth,font=\fontsize{9.5}{13}\selectfont,
   spring/.style={decorate,decoration={zigzag,segment length=4pt,amplitude=1.45pt,
   pre length=3pt,post length=3pt},thin}]
+\foreach \h/\N/\E in {-.18/0/{},.52/1/3,1.22/2/5} {
+  \draw[semithick] (-11.15,\h)--(-9.10,\h);
+  \node[left] at (-11.15,\h) {\(|\N\rangle\)};
+  \node[right] at (-9.10,\h) {\(\E\hbar\omega/2\)};
+}
+\draw[->,semithick] (-10.77,-.12)--(-10.77,.46) node[midway,right] {\(\hbar\omega\)};
+\draw[black!50] (-6.87,-.4)--(-6.87,1.51);
 \foreach \n in {-6,...,5} {
   \pgfmathtruncatemacro{\nextsite}{\n+1}
   \draw[spring] (\n,0) -- (\nextsite,0);
@@ -77,10 +85,12 @@
 \end{tikzpicture}
 \end{center}
 \vspace{-7pt}
-\captiontext{\textbf{FIGURE I.} 中央格點只換質量。靜止的雜質使散射前後的 \(\omega\)（聲子能量 \(\hbar\omega\)）不變。反射的 \(k\) 變號，群速度也反向。}
+\captiontext{\textbf{FIGURE I.} 左為單一模態的能階。右為彈性散射，中央原子仍能振動，反射波的 \(k\) 與群速度反向。}
 
 \sectiontitle{二}{重、輕雜質會反射同樣多的能量嗎？}
-令中央質量為 \(M+\Delta M\)，質量差 \(\eta=\Delta M/M\) [1]。把入射振幅定為 \(1\)，省略共同的 \(e^{-i\omega t}\)，則 \(n\leq0\) 的解是 \(e^{iqn}+r e^{-iqn}\)，\(n\geq0\) 的解是 \(t e^{iqn}\)。兩側共用中央原子，故其複振幅為 \(t=1+r\)。代入中央原子的運動方程，再用式~\eqref{eq:dispersion} 化簡得
+將中央質量換成 \(M+\Delta M\)，令 \(\eta=\Delta M/M\)。平移對稱性破缺，\(k\) 不再守恆。以新質量矩陣 \(\mathbf M\) 和力常數矩陣 \(\Phi\) 解 \(\Phi\mathbf e_s=\omega_s^2\mathbf M\mathbf e_s\)，各新模態獨立振動。散射比較的是遠處均勻鏈的入射與出射行波。質量與彈簧常數不隨時間變化，線性散射保持頻率。
+
+略去 \(e^{-i\omega t}\)，左右解為 \(e^{iqn}+re^{-iqn}\)、\(te^{iqn}\)。兩側共用 \(u_0\)，故 \(t=1+r\)。在 \(n=0\) 有
 \begin{equation}
  \begin{aligned}
  -(M+\Delta M)\omega^2 t&=K\big(t e^{iq}+e^{-iq}+r e^{iq}-2t\big),\\
@@ -89,27 +99,29 @@
  \end{aligned}
  \label{eq:matching}
 \end{equation}
-振幅 \(A\) 的行波平均能流大小為 \(K\omega |A|^2\sin q/2\)。兩側宿主相同，三個同頻分量的係數相消，故能流比例是振幅平方。由式~\eqref{eq:matching} 得
+上式用到色散關係~\eqref{eq:dispersion}。平均能流大小為 \(\tfrac12 K\omega |A|^2\sin q\)。兩側介質相同，能流比即振幅比的模方。
 \begin{equation}
  t=\frac{1}{1-i\alpha},\qquad r=\frac{i\alpha}{1-i\alpha},\qquad
  R=|r|^2=\frac{\alpha^2}{1+\alpha^2},\qquad T=|t|^2=\frac{1}{1+\alpha^2}.
  \label{eq:coefficients}
 \end{equation}
-重、輕雜質的慣性差 \(\Delta M\) 符號相反，\(\alpha\) 隨之變號。\(R,T\) 只依賴 \(\alpha^2\)，且 \(R+T=1\)。相位保留符號，\(\phi_t=\arctan\alpha\)，\(\phi_r=\phi_t+\operatorname{sgn}(\alpha)\pi/2\)（\(\alpha\ne0\)）。弱散射時 \(r\simeq i\alpha\)，重、輕組近乎反相。強散射時 \(r\to-1\)，中央振幅 \(1+r\to0\)，如同固定端。由相位的頻率斜率得到群延遲
+量子化後，位移算符仍滿足同一線性方程。單聲子散射沿用這組振幅，\(|1_{+q}\rangle\to r|1_{-q}\rangle+t|1_{+q}\rangle\)。依 Born 規則，反射與透射機率分別為 \(R,T\)。單次理想偵測只有一側收到整份 \(\hbar\omega\)。
+
+同一加速度下，額外慣性力正比於 \(\Delta M\)。重、輕雜質的 \(\alpha\) 異號，\(R,T\) 只含 \(\alpha^2\)，且 \(R+T=1\)。透射相位 \(\phi_t=\arctan\alpha\)，反射相位 \(\phi_r=\phi_t+\operatorname{sgn}(\alpha)\pi/2\)（\(\alpha\ne0\)）。弱散射時 \(r\simeq i\alpha\)，兩組反射近乎反相。強散射時 \(r\to-1\)，中央振幅 \(1+r\to0\)，如同固定端。由相位斜率得群延遲
 \begin{equation}
  \frac{\tau_t}{t_0}=\frac{1}{t_0}\frac{\mathrm{d}\phi_t}{\mathrm{d}\omega}
  =\frac{\eta}{2(1+\alpha^2)\cos^3(q/2)},\qquad \tau_r=\tau_t\quad(\alpha\ne0).
 \end{equation}
-額外的慣性使重雜質的 \(\tau_t>0\)，輕雜質的 \(\tau_t<0\)。反射相位多出的 \(\pm\pi/2\) 不隨頻率改變，扣除往返路徑後也有相同的群延遲。
+重雜質慣性大，透射延後，輕雜質則提前。反射多出的 \(\pm\pi/2\) 與頻率無關，故兩通道的群延遲相同。
 
-在 \(q\ll1,\ |\alpha|\ll1\) 時，低頻使原子加速度與額外慣性力都變小。用 \(\tan(q/2)\simeq q/2\) 和 \(\omega\simeq ak/t_0\)，得
+在 \(q\ll1,\ |\alpha|\ll1\) 時，\(\tan(q/2)\simeq q/2\)，\(\omega\simeq v_s k\)，\(v_s=a\sqrt{K/M}\)。式~\eqref{eq:coefficients} 給出
 \begin{equation}
  R\simeq\frac{\eta^2 q^2}{4}\simeq \frac{\eta^2(\omega t_0)^2}{4}.
  \label{eq:long-wave}
 \end{equation}
 
 \sectiontitle{三}{三組怎麼做同一個實驗？}
-在 \(n=-200\) 疊加右行模態，振幅 \(A(q)\) 依高斯分布 \(\exp[-(q-q_0)^2/(2\sigma_q^2)]\)，預設 \(q_0=1.80,\ \sigma_q=0.045\)。三組使用相同初態，只改中央質量。探針在 \(n=\pm80\)。左波形扣除無雜質組以分離反射，兩側相位由傅立葉分量求得，反射再校正往返傳播相位。波包分離後，將左右區的動能加彈簧位能分別除以入射能量，得 \(R,T\)。解析解用入射能譜 \(\omega^2|A(q)|^2\) 加權式~\eqref{eq:coefficients} [2]。
+三組在 \(n=-200\) 以相同位移與初速發射右行高斯波包，振幅譜 \(A(q)\propto\exp[-(q-q_0)^2/(2\sigma_q^2)]\)，預設 \(q_0=1.80,\ \sigma_q=0.045\)。只改中央質量。在 \(n=\pm80\) 以傅立葉分析取相位，左探針先扣除無雜質波形，反射再校正往返相位。波包分離後，左右各區動能與彈簧位能之和除以入射能量，得 \(R,T\) [3]。
 
 \newpage
 \sectiontitle{四}{質量差一樣大時，哪些量改變了？}
@@ -177,7 +189,7 @@
 \end{loglogaxis}
 \end{tikzpicture}
 \end{minipage}
-\captiontext{\textbf{FIGURE II.}（ㄅ）點為模擬，線為能譜加權解析解。（ㄆ、ㄇ）取 \(|\eta|=0.60\)，\(t_{\rm ref}\) 是按中心群速度走完 \(280a\) 的時間。兩側各自比較同一支探針。（ㄈ）點為重、輕組的平均 \(R\)，線為式~\eqref{eq:long-wave}。}
+\captiontext{\textbf{FIGURE II.}（ㄅ、ㄈ）點為模擬，線為解析值。（ㄆ、ㄇ）\(|\eta|=0.60\)，\(t_{\rm ref}=280a/v_g(q_0)\) 為抵達探針的參考時間。}
 
 \captiontext{\textbf{TABLE I.} 預設量測。透射時間量以無雜質為基準。反射相位與群延遲已校正往返路徑。}
 \vspace{2pt}
@@ -190,17 +202,22 @@
 \bottomrule
 \end{tabular*}\par}
 \vspace{3pt}
-從 \(\eta=-0.90\) 到 \(+0.90\) 每隔 \(0.15\) 取樣。\(|\eta|\) 越大，\(R\) 越高、\(T\) 越低。重、輕雜質的 \(R\) 在同一 \(|\eta|\) 下最多相差約 \(\ReflectionSymmetryError\)。預設解析值 \(R=\TheoreticalR\%,\ T=\TheoreticalT\%\)，\(|\phi_r|=\TheoreticalPhiR\) rad、\(|\phi_t|=\TheoreticalPhiT\) rad 及 \(|\tau_{r,t}|=\TheoreticalDelay\,t_0\)，與表中數字吻合。
+圖 II（ㄅ）每隔 \(0.15\) 掃描 \(-0.90\le\eta\le0.90\)。隨 \(|\eta|\) 增大，\(R\) 上升、\(T\) 下降。等量增減質量的 \(R\) 最多差 \(\ReflectionSymmetryError\)。預設重、輕組的解析值 \(R=\TheoreticalR\%\)、\(T=\TheoreticalT\%\) 與表 I 相符。
 
-圖 II（ㄆ）的反射波峰錯開。把中心頻率的相位差折回 \([-\pi,\pi]\)，差的大小為 \(\ReflectionAngleGap\) rad。當 \(|\eta|\) 從 \(0.15\) 增為 \(0.90\)，兩相位逐漸靠向 \(\pm\pi\)，角距由 \(\SmallContrastPhaseGap\) 降至 \(\LargeContrastPhaseGap\) rad。（ㄇ）中能量分到反射波，透射振幅因此較小。重、輕組的透射波峰相對無雜質分別往後、往前移。
+圖 II（ㄆ）兩組反射相位差 \(\ReflectionAngleGap\) rad。當 \(|\eta|\) 由 \(0.15\) 增至 \(0.90\)，相位趨近 \(\pm\pi\)，角距由 \(\SmallContrastPhaseGap\) 降至 \(\LargeContrastPhaseGap\) rad。（ㄇ）反射使透射振幅減小。相對無雜質組，重雜質波峰落後，輕雜質領先。
 
-窄頻群延遲取中心頻率的相位斜率。\(\Delta\bar t\) 則是右探針的能流重心差，\(\bar t=\int tJ\,\mathrm{d}t/\int J\,\mathrm{d}t\)，其中 \(J=-\tfrac{K}{2}(u_{n+1}-u_n)(\dot u_{n+1}+\dot u_n)\)。取 \(q_0=2.45,\ \sigma_q=0.085,\ |\eta|=0.90\)，即使重雜質的 \(\tau_t=\WideHeavyDelay\,t_0\)，重、輕組的 \(\Delta\bar t\) 也都提前（\(\WideHeavyArrival\,t_0,\ \WideLightArrival\,t_0\)）。式~\eqref{eq:dispersion} 和~\eqref{eq:coefficients} 顯示，高頻分量走得較慢且較容易被反射，透射譜因此偏重先抵達的低頻分量。
+群延遲取中心頻率的相位斜率，\(\Delta\bar t\) 比較右探針的能流重心 \(\bar t=\int tJ\,\mathrm{d}t/\int J\,\mathrm{d}t\)。彈簧傳遞的能流為 \(J=-\tfrac K2(u_{n+1}-u_n)(\dot u_{n+1}+\dot u_n)\)。取 \(q_0=2.45,\ \sigma_q=0.085,\ |\eta|=0.90\)，重雜質的 \(\tau_t=\WideHeavyDelay\,t_0\)，兩組能流卻都提前（重 \(\WideHeavyArrival\,t_0\)，輕 \(\WideLightArrival\,t_0\)）。高頻較慢也較易反射，故透射譜偏向早到的低頻。
 
 \sectiontitle{五}{怎麼檢查長波極限與數值誤差？}
-圖 II（ㄈ）取 \(\sigma_q=0.018\)。固定 \(|\eta|=0.60\) 掃 \(q_0=0.18\) 至 \(0.40\) 的四點，及固定 \(q_0=0.24\) 掃 \(|\eta|=0.16\) 至 \(0.82\) 的五點。對數斜率分別為 \(\SlopeFrequency\) 和 \(\SlopeMass\)，支持式~\eqref{eq:long-wave} 對頻率、質量差的平方依賴。
+圖 II（ㄈ）取 \(\sigma_q=0.018\)。固定 \(|\eta|=0.60\) 掃 \(q_0=0.18\) 至 \(0.40\)，再固定 \(q_0=0.24\) 掃 \(|\eta|=0.16\) 至 \(0.82\)。\(R\) 對 \(\omega_0\)、\(|\eta|\) 的雙對數斜率為 \(\SlopeFrequency\)、\(\SlopeMass\)，符合式~\eqref{eq:long-wave} 的平方律。
 
-用速度 Verlet 積分固定端鏈。以入射能量為基準，預設鏈端鄰近區的能量比最高約 \(\EdgeEnergy\)，讀值時中央區（\(|n|\leq40\)）最高只剩約 \(\CentralEnergy\)。這支持忽略端點回波並分開計算兩側能量。無雜質的左側殘量約 \(\ControlLeakage\)，反射相位與群延遲不定義。掃描的 \(R,T\) 與解析解最多差約 \(\ScanEnergyError\) 個百分點。由 \(\Sites\) 格、步長 \(\StepSize\,t_0\) 改為 \(\RefinedSites\) 格、\(\RefinedStepSize\,t_0\) 後，最大能量漂移從 \(\OriginalDrift\%\) 降至 \(\RefinedDrift\%\)，重雜質的 \(R\) 只變 \(\ReflectanceChange\) 個百分點。
+用速度 Verlet 法積分，固定端附近能量占比至多約 \(\EdgeEnergy\)。無雜質時 \mbox{\(R\approx\ControlLeakage\)}，反射相位無定義。掃描的 \(R,T\) 與解析值最多差 \(\ScanEnergyError\) 個百分點。由 \(\Sites\) 格、步長 \(\StepSize\,t_0\) 改為 \(\RefinedSites\) 格、\(\RefinedStepSize\,t_0\)，能量漂移由 \(\OriginalDrift\%\) 降至 \(\RefinedDrift\%\)，重雜質的 \(R\) 僅變 \(\ReflectanceChange\) 個百分點。
 
-\captiontext{[1] 熱統計物理一助教講義，\textit{ThermoPhysics TA Bonus 5: Phonon}，\S\,2.1，頁 3--4、6。}
-\captiontext{[2] \href{https://pingscientist.github.io/Simulator-Phonon/}{聲子散射實驗室}，以 AI 協助建置的單檔 HTML。圖表由\href{https://github.com/PingScientist/Simulator-Phonon/blob/4ef8de9a60b62278aa457b057bc00f156f6b15e5/index.html}{同一版物理核心}重跑。}
+\sectiontitle{六}{一個聲子也能形成波包嗎？}
+波包 \(|\psi\rangle=\sum_{q>0}c_q|1_q\rangle\) 只有一個聲子，能量卻有分布。取 \(c_q\propto A(q)\)、\(\sum_q|c_q|^2=1\)。各波數態正交，左端偵測機率 \(P_L=\sum_q|c_q|^2R(q)=\PacketReflection\%\)。單頻值 \(R(q_0)=\MonoReflection\%\)，表 I 的古典波包按能量 \(\omega^2|A(q)|^2\) 加權，故三者略有差異。單聲子態的平均位移為零，位移曲線不能當成聲子軌跡。
+
+依 \(P_L\) 模擬重雜質組一萬次，\href{https://github.com/PingScientist/Simulator-Phonon/blob/fdf43b834a99f4c7fb1a768dfdc350976a88d583/docs/single-phonon.png}{3,597 次反射}（\(35.97\%\)）。偏差 \(0.42\) 個百分點，小於二項標準誤 \(\DetectorSE\) 個百分點。這項抽樣呈現統計波動，式~\eqref{eq:coefficients} 另由古典模擬獨立驗證。
+
+\captiontext{[1] 熱統計物理一助教，\textit{Bonus 5: Phonon}，\S\,2.1，頁 3--4、6。\quad [2] H. Qiao et al., \href{https://doi.org/10.1126/science.adg8715}{\textit{Science} \textbf{380}, 1030--1033 (2023)}.\\
+{[3]} \href{https://pingscientist.github.io/Simulator-Phonon/}{聲子散射實驗室}，以 AI 協助建置的單檔 HTML。圖表取自\href{https://github.com/PingScientist/Simulator-Phonon/blob/2a11eef5980a74ec78757bee566c887a7c78ea35/index.html}{同版物理核心}。另見\href{https://pingscientist.github.io/Simulator-Phonon/\#quanta}{量子化示範}與\href{https://pingscientist.github.io/Simulator-Phonon/\#quantum-scattering}{單聲子偵測}。}
 \end{document}
