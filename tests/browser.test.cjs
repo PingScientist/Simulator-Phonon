@@ -263,3 +263,122 @@ test('375 px offline view runs changed settings and resets without horizontal ov
     assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
   });
 });
+
+test('offline quantum lesson distinguishes number statistics, state preparation and one-phonon packets', async () => {
+  await withOfflinePage({width: 1280, height: 900}, async page => {
+    const text = id => page.locator('#' + id).textContent();
+    const click = selector => page.locator(selector).click();
+    await click('#level-down');
+    assert.equal(await page.locator('#level-down').isDisabled(), true);
+    assert.match(await text('level-energy'), /N = 0.*0\.5 ℏω/);
+    await click('[data-count="1"]');
+    assert.match(await text('number-record'), /最近一次 0 個/);
+    for (let i = 1; i <= 4; i++) await click('#level-up');
+    assert.equal(await page.locator('#level-up').isDisabled(), true);
+    await click('[data-count="100"]');
+    assert.match(await text('number-record'), /平均 4\.000/);
+    await click('[data-state="half"]');
+    assert.equal(await page.locator('#count-clear').isDisabled(), true);
+    assert.equal(await page.locator('#level-control').isVisible(), false);
+    await click('[data-count="1000"]');
+    assert.match(await text('number-record'), /最近一次 [01] 個.*1,000 次/);
+    assert.match(await text('number-bins'), /50\.00%.*50\.00%.*2 個，機率 0\.00%，測得 0 次/);
+    await click('[data-state="coherent"]');
+    assert.match(await text('number-bins'), /36\.79%.*36\.79%.*18\.39%/);
+    await click('[data-count="1000"]');
+    await click('#count-clear');
+    assert.equal(await page.locator('#count-clear').isDisabled(), true);
+    await click('[data-next="source"]');
+    for (const ket of ['|g⟩|0⟩|g⟩', '|e⟩|0⟩|g⟩', '|g⟩|1ψ⟩|g⟩', '|g⟩|0⟩|e⟩']) {
+      assert.equal((await text('prep-ket')).replace(/\s/g, ''), ket);
+      await click('#prep-step');
+    }
+    await click('[data-next="packet"]');
+    const canvas = page.locator('#packet-plot');
+    const initial = await canvas.evaluate(node => node.toDataURL());
+    await page.locator('#packet-width').fill('0.22');
+    assert.notEqual(await canvas.evaluate(node => node.toDataURL()), initial);
+    assert.match(await text('packet-readout'), /總聲子數 1/);
+    await click('#packet-play');
+    await page.waitForFunction(() => Number(document.querySelector('#packet-time').value) > 1);
+    await click('[data-lesson="number"]');
+    assert.equal(await page.locator('#packet-play').getAttribute('aria-pressed'), 'false');
+    await click('[data-lesson="packet"]');
+    await click('#packet-rewind');
+    assert.equal(await page.locator('#packet-time').inputValue(), '0');
+  });
+});
+
+test('single-phonon counter links the three views and isolates trials by input and crystal', async () => {
+  await withOfflinePage({width: 375, height: 812}, async page => {
+    const choose = (key, value) => page.locator('[data-' + key + '="' + value + '"]').click();
+    const text = id => page.locator('#' + id).textContent();
+    const count = async side => Number((await text(side + '-count')).replaceAll(',', ''));
+    const expectCount = async n => assert.equal(await count('left') + await count('right'), n);
+    const noOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    for (const view of ['number', 'packet', 'source']) {
+      await choose('lesson', view);
+      await noOverflow();
+    }
+    assert.deepEqual(await page.locator('.ratios strong').allTextContents(), ['36.43%', '36.37%', '36.39%']);
+    await expectCount(0);
+    let total = 0;
+    for (const n of [1, 10, 100, 1000, 10000]) {
+      await choose('shots', n);
+      total += n;
+      await expectCount(total);
+      assert.equal(await page.locator('.receiver.lit').count(), 1);
+      if (n === 1) {
+        assert.ok(['100.00%', '0.00%'].includes(await text('counter-r')));
+        assert.equal(await page.locator('#click-history span:not(:empty)').count(), 1);
+      }
+    }
+    assert.equal(await page.locator('#click-history span:not(:empty)').count(), 24);
+    await noOverflow();
+    await choose('observe', 'modes');
+    assert.match(await text('modes-explain'), /正交/);
+    await noOverflow();
+    await choose('observe', 'space');
+    await page.locator('#counter-finish').click();
+    await page.locator('#results[data-ready=true]').waitFor(longTimeout);
+    assert.match(await text('counter-energy'), /36\.43%/);
+    await choose('observe', 'clicks');
+    await expectCount(total);
+    await choose('input-law', 'single');
+    await expectCount(0);
+    assert.match(await text('counter-outcome'), /36\.37%/);
+    await choose('shots', 1);
+    await choose('counter-case', 0);
+    await expectCount(0);
+    await choose('shots', 10000);
+    assert.equal(await count('right'), 10000);
+    assert.equal(await text('counter-sigma'), '0.00');
+    await page.locator('#counter-clear').click();
+    assert.equal(await page.locator('.receiver.lit').count(), 0);
+    await expectCount(0);
+    await choose('counter-case', 2);
+    await choose('shots', 10);
+    await page.locator('#counter-tune summary').click();
+    await page.locator('#counter-wave-number').fill('2.4');
+    await expectCount(0);
+    assert.equal(await page.locator('#wave-number').inputValue(), '2.4');
+    assert.equal(await page.locator('#results').getAttribute('data-ready'), 'false');
+    await page.locator('#counter-bandwidth').fill('0.085');
+    await page.locator('#mass-difference').fill('0');
+    assert.equal(await page.locator('#counter-mass-difference').inputValue(), '0');
+    assert.deepEqual(await page.locator('.ratios strong').allTextContents(), ['0.00%', '0.00%', '0.00%']);
+    await choose('input-law', 'packet');
+    await choose('shots', 100);
+    assert.equal(await count('right'), 100);
+    await noOverflow();
+    await page.setViewportSize({width: 1280, height: 820});
+    await page.locator('#guide-result').click();
+    await page.locator('#results[data-ready=true]').waitFor(longTimeout);
+    await choose('direction-case', 1);
+    await page.locator('#to-counter').click();
+    assert.equal(await page.locator('[data-counter-case="1"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-input-law="single"]').getAttribute('aria-pressed'), 'true');
+    await expectCount(0);
+    await noOverflow();
+  });
+});

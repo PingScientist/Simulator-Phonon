@@ -425,13 +425,110 @@
     .elastic-panel { grid-template-columns: 1fr; gap: 4px; }
     #elastic-plot { height: 126px; }
   }
+  .quantum { margin-top: 16px; padding: 17px; min-width: 0; }
+  .quantum [hidden] { display: none !important; }
+  .quantum h2 { font-size: 1.18rem; }
+  .quantum p, .quantum label { font-size: .87rem; margin: 8px 0; }
+  .quantum p:last-child { margin-bottom: 0; }
+  .quantum .q-note { font-size: .78rem; color: var(--muted); }
+  .quantum .switches { gap: 6px; }
+  .quantum .switches button, .quantum #level-control button { min-height: 40px; padding: 5px 11px; }
+  .q-grid, .q-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .q-grid { margin-top: 14px; gap: 18px; }
+  .q-light, .q-dark { min-width: 0; }
+  .q-light { padding: 6px 5px; }
+  .q-light > h3:not(:first-child) { margin-top: 16px; }
+  .q-dark { background: #142731; color: #f0f6f3; border-radius: 12px; padding: 16px; }
+  .q-dark button { background: #203944; color: #e2eeeb; border-color: #57717b; }
+  .q-dark button:hover:not(:disabled) { background: #34525c; }
+  .q-dark button[aria-pressed="true"], .q-dark button[aria-pressed="true"]:hover { background: #c9f1dc; color: #173f35; border-color: #a8e6ce; }
+  .q-dark .q-note { color: #c2d7df; }
+  .q-dark .switches, .q-light .switches { margin: 10px 0; }
+  .q-dark :focus-visible { outline-color: #9be6cc; }
+  .q-dark output { color: #9ae4c7; font-family: var(--number-font); }
+  .q-dark input { accent-color: #8ee3c1; }
+  .q-dark .ket { background: #203a46; text-align: center; font: 1.06rem Georgia, serif; border-radius: 6px; padding: 9px 6px; color: #a8efce; }
+  .q-call { border-left: 3px solid var(--teal); background: #eef4ef; color: #25483e; padding: 9px 12px; border-radius: 0 6px 6px 0; font-variant-numeric: tabular-nums; }
+  .q-next { display: inline-block; padding: 9px 0; color: var(--teal); border: none; font-weight: 680; font-size: .87rem; text-align: left; }
+  #ladder-plot { height: 178px; }
+  #number-plot { height: 185px; }
+  #level-control { gap: 5px; }
+  #level-energy { font-size: .87rem; }
+  #source-plot { height: 198px; }
+  #packet-plot { height: 274px; }
+  .q-pair label { margin: 5px 0; font-size: .8rem; }
+  @media (max-width: 800px) {
+    .q-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
+    .quantum { padding: 12px; }
+    .q-dark { padding: 12px; }
+    .q-light { padding: 3px; }
+    .quantum .switches button, .quantum #level-control button { padding-inline: 8px; min-height: 44px; }
+    .quantum .switches { gap: 4px; }
+  }
+  @media (max-width: 535px) {
+    .masthead-inner { align-items: flex-start; flex-direction: column; padding: 12px 0 8px; }
+    .masthead-inner nav { width: 100%; justify-content: space-between; gap: 3px; }
+    .masthead-inner nav a { padding: 4px 0; font-size: .85rem; }
+    .quantum .switches button { padding-inline: 7px; }
+    .q-pair { gap: 5px; }
+    #level-energy { font-size: .78rem; }
+  }
+  #quantum-scattering { margin-top: 28px; }
+  #counter-settings { font-weight: 450; font-variant-numeric: tabular-nums; }
+  #counter-rails, .ratios, .count-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+  #counter-rails label { margin: 0; }
+  .ratios { margin: 9px 0 15px; }
+  .ratios > div { padding: 10px 13px; border: 1px solid var(--line); background: #f7f9f5; border-radius: 8px; }
+  .ratios > div.chosen { border-color: #6ea893; background: #e6f3eb; color: #144e40; }
+  .ratios span, .count-summary span { display: block; font-size: .82rem; font-weight: 650; }
+  .ratios small { margin-left: 10px; color: var(--muted); font-size: .78rem; }
+  .ratios strong, .count-summary strong { font: 650 1.13rem var(--number-font); color: var(--teal); display: inline-block; margin-top: 3px; }
+  .q-views { border-top: 1px solid var(--line); padding-top: 13px; }
+  #counter-space, #counter-modes { height: 225px; margin-top: 8px; }
+  .q-dark a { color: #a8e6ce; font-size: .86rem; }
+  .counter-path { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: center; gap: 8px; margin: 14px 0; }
+  .path-center { text-align: center; color: #c2d7df; font-size: .79rem; }
+  .path-center svg { display: block; margin: auto; width: 100%; max-width: 164px; }
+  .receiver { min-width: 0; text-align: center; font-size: .86rem; padding: 13px 3px; border: 1px solid #5d7883; border-radius: 10px; background: #1b3541; }
+  .receiver strong { display: block; font: bold clamp(1rem,2.1vw,1.5rem) var(--number-font); margin-top: 5px; overflow-wrap: anywhere; }
+  #receiver-l { color: #ffc58f; }
+  #receiver-r { color: #8de5c4; }
+  #receiver-l.lit { background: #ffc58f; color: #532706; border-color: #fff1db; }
+  #receiver-r.lit { background: #8de5c4; color: #0a3d30; border-color: #d3faeb; }
+  .shot-status { border-top: 1px solid #405a66; padding-top: 10px; }
+  .clicks-history { display: grid; grid-template-columns: repeat(24, minmax(0,1fr)); gap: 3px; }
+  .clicks-history span { text-align: center; line-height: 24px; font-size: .8rem; border-radius: 3px; background: #284350; }
+  .clicks-history .l { background: #ffc58f; color: #532706; }
+  .clicks-history .r { background: #8de5c4; color: #0a3d30; }
+  .q-dark button[data-shots="1"] { color: #143e32; background: #d6eee3; }
+  .q-dark button[data-shots="1"]:hover { background: #bce3d0; }
+  .count-summary { margin: 9px 0; }
+  .count-summary > div { border-left: 2px solid #c3d7cd; padding-left: 9px; }
+  #counter-r { color: var(--reflect); }
+  #convergence { height: 164px; }
+  @media (max-width: 1040px) {
+    .clicks-history { grid-template-columns: repeat(12,minmax(0,1fr)); }
+    .ratios small { display: block; margin: 0; }
+    .ratios span, .count-summary span { font-size: .76rem; }
+  }
+  @media (max-width: 650px) {
+    .ratios, #counter-rails { grid-template-columns: minmax(0,1fr); gap: 5px; }
+    .ratios > div { display: grid; grid-template-columns: 1fr auto; padding: 5px 8px; }
+    .ratios strong { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: .98rem; }
+    .ratios small { font-size: .71rem; }
+    .receiver { font-size: .75rem; }
+    .count-summary { gap: 5px; }
+    .count-summary > div { padding-left: 5px; }
+    .count-summary strong { font-size: .85rem; }
+    .counter-path { grid-template-columns: 1fr .93fr 1fr; gap: 4px; }
+  }
 </style>
 </head>
 <body>
 <header class="masthead">
   <div class="wrap masthead-inner">
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>聲子散射實驗室</div>
-    <nav aria-label="頁面區段"><a href="#foundation">理論</a><a href="#experiment-guide">實驗</a><a href="#measurements">結果</a><a href="#theory">推導</a></nav>
+    <nav aria-label="頁面區段"><a href="#foundation">模態</a><a href="#quanta">量子化</a><a href="#experiment-guide">實驗</a><a href="#measurements">結果</a><a href="#quantum-scattering">偵測</a><a href="#theory">推導</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -439,7 +536,7 @@
     <div>
       <div class="course">熱統計物理一 · BONUS 5 §2.1</div>
       <h1>一維晶格的雜質散射</h1>
-      <p>在三條原子鏈上發射同一個波包。只改變中央原子的質量，觀察波包在何處分流，再比較能量、波峰和到達時間。</p>
+      <p>在三條原子鏈上發射同一個聲波包，只改變中央原子的質量。當能量有一部分被反射，如果每次只送入一個聲子，左右兩端各會量到什麼？</p>
     </div>
     <figure class="route" aria-label="波包從左向右入射，抵達中央雜質後，一部分向左反射，另一部分向右透射">
       <span class="route-in">入射 <span class="route-arrow" aria-hidden="true">⟶</span></span>
@@ -482,7 +579,7 @@
           <div><dt>群速度 <i>v</i><sub>g</sub><i>t</i>₀/<i>a</i></dt><dd><output id="mode-group-speed" aria-live="off"></output></dd></div>
         </dl>
         <div class="mode-next">
-          <a href="#defect-modes">接著看雜質怎麼改變模態 ↓</a>
+          <a href="#quanta">接著看怎麼量聲子數 ↓</a>
           <button id="mode-apply" class="primary" type="button">用此中心波數做實驗 ↓</button>
           <small>近景位移放大 3 倍。讀數取中心波數。實驗一律發射高斯波包，頻寬由下方設定。</small>
         </div>
@@ -512,10 +609,113 @@
             <small>↑ 增加一個聲子的能量為 ℏω</small>
             <div class="level"><span>0 個聲子</span><span>ℏω/2 · 零點能</span></div>
           </div>
-          <p>動畫畫的是古典位移。波包有許多波數，光看它的外形無法判斷有幾個聲子。</p>
+          <p>在均勻晶格中，每份行波激發帶有能量 ℏω 及晶格動量 ℏ<i>k</i>（相差倒晶格向量乘 ℏ 視為等價）。原子在原處振動，集體激發可以傳播。這是把聲子稱為準粒子的原因。</p>
         </article>
       </div>
     </div>
+    <section class="quantum panel" id="quanta" aria-labelledby="quanta-title">
+      <div class="heading-row">
+        <h2 id="quanta-title">從一個模態到一個聲子</h2>
+        <div class="switches" role="group" aria-label="量子化教學步驟">
+          <button data-lesson="number" aria-pressed="true">01 聲子數</button>
+          <button data-lesson="source" aria-pressed="false">02 單聲子源</button>
+          <button data-lesson="packet" aria-pressed="false">03 波包</button>
+        </div>
+      </div>
+      <div class="q-grid" id="lesson-number">
+        <div class="q-dark">
+          <h3>平均半個，一次會量到半個嗎？</h3>
+          <div class="switches" role="group" aria-label="每次測量前準備的單模態量子態">
+            <button data-state="fock" aria-pressed="true">數態 |N⟩</button>
+            <button data-state="half" aria-pressed="false">平均半個</button>
+            <button data-state="coherent" aria-pressed="false">相干態</button>
+          </div>
+          <canvas id="ladder-plot" role="img" aria-label="簡諧振子等間距能階，右側條長表示各能階機率" aria-describedby="number-state"></canvas>
+          <div class="heading-row" id="level-control">
+            <button id="level-down" aria-label="減少一個聲子">− 1</button>
+            <output id="level-energy"></output>
+            <button id="level-up" aria-label="增加一個聲子">＋ 1</button>
+          </div>
+          <p id="number-state" aria-live="polite"></p>
+          <p class="q-note">固定同一個 ω。相鄰能階差 ℏω，最低能量 ℏω/2 是零點能，對應 N = 0。改用 ω/2 的模態時，一個完整聲子的能量也減半。</p>
+        </div>
+        <div class="q-light">
+          <h3>每次重新準備，再量一次聲子數</h3>
+          <p class="subtle">先量 |1⟩，再切換「相干態」。兩者平均都是 1，哪一種每次都得到 1？換態或改變 N 會重新計數。</p>
+          <div class="switches" role="group" aria-label="累加聲子數測量">
+            <button data-count="1" class="primary">量 1 次</button>
+            <button data-count="100">＋100</button>
+            <button data-count="1000">＋1,000</button>
+            <button id="count-clear">清除</button>
+          </div>
+          <canvas id="number-plot" role="img" aria-label="各聲子數的量測頻率與理論機率" aria-describedby="number-bins"></canvas>
+          <span class="sr-only" id="number-bins"></span>
+          <p class="q-call" role="status" id="number-record"></p>
+          <details>
+            <summary>和熱統的 Bose–Einstein 分布有什麼關係？</summary>
+            <p>熱平衡時，每個頻率為 ω 的聲子模態平均占據數為 ⟨N⟩ = 1 / [exp(ℏω / k<sub>B</sub>T) − 1]。平均值可連續改變，單次讀值永遠是整數。熱態的聲子數服從幾何分布，與這裡三種製備方式不同。</p>
+          </details>
+          <button class="q-next" data-next="source">下一步，實驗室怎麼只送出一個？ →</button>
+        </div>
+      </div>
+      <div class="q-grid" id="lesson-source" hidden>
+        <div class="q-dark">
+          <h3>從超導量子位元釋放一份激發</h3>
+          <div class="switches" role="group" aria-label="單聲子製備流程">
+            <button data-prep="0" aria-pressed="true">冷卻</button>
+            <button data-prep="1" aria-pressed="false">激發</button>
+            <button data-prep="2" aria-pressed="false">釋放</button>
+            <button data-prep="3" aria-pressed="false">接收</button>
+          </div>
+          <canvas id="source-plot" role="img" aria-label="發射端、聲學通道、接收端的激發分布示意" aria-describedby="prep-ket prep-note"></canvas>
+          <p class="ket" id="prep-ket"></p>
+          <p class="q-note">依序記錄發射端、聲道、接收端。g 為基態，e 為激發態。圖為理想化流程，曲線表示波包包絡。</p>
+        </div>
+        <div class="q-light">
+          <h3 id="prep-title"></h3>
+          <p id="prep-note" aria-live="polite"></p>
+          <button class="primary" id="prep-step"></button>
+          <h3>怎麼確認一次最多一個？</h3>
+          <p>把聲波送入分束器，統計同一次發射時，兩個輸出端是否同時響應。理想單聲子不會造成雙響，這種反聚束可用二階關聯檢驗。</p>
+          <p class="q-call">g⁽²⁾(0) = ⟨N(N − 1)⟩ / ⟨N⟩²<br>理想單聲子為 0，相干態為 1。</p>
+          <p>偶爾什麼都沒送出的來源也可能得到 0。還要檢查發射率、損耗與偵測效率。</p>
+          <p class="q-note">實驗文獻　<a href="https://clelandlab.uchicago.edu/pdf/bienfait%20sawQST%20science%202019.pdf">製備與接收</a> · <a href="https://arxiv.org/abs/1706.03777">反聚束量測</a> · <a href="https://doi.org/10.1126/science.adg8715">聲子分束器</a></p>
+          <button class="q-next" data-next="packet">下一步，一個聲子怎麼形成波包？ →</button>
+        </div>
+      </div>
+      <div class="q-grid" id="lesson-packet" hidden>
+        <div class="q-dark">
+          <h3>同一組波數，兩種不同的縱軸</h3>
+          <canvas id="packet-plot" role="img" aria-label="上圖為波數機率，中圖為古典位移，下圖為單聲子局域基底機率" aria-describedby="packet-readout"></canvas>
+          <div class="q-pair">
+            <label>振幅譜寬 σ　<output id="packet-width-value"></output>
+              <input aria-label="示範波包的振幅譜寬" type="range" id="packet-width" min="0.08" max="0.22" step="0.01" value="0.16">
+            </label>
+            <label>時間 t/t₀　<output id="packet-time-value"></output>
+              <input aria-label="波包傳播時間" type="range" id="packet-time" min="0" max="1000" step="1" value="0">
+            </label>
+          </div>
+          <div class="heading-row">
+            <button id="packet-play" aria-pressed="false">播放</button>
+            <button id="packet-rewind">回到起點</button>
+          </div>
+          <p class="q-note" id="packet-readout"></p>
+        </div>
+        <div class="q-light">
+          <h3>疊加許多波數，總聲子數仍是 1</h3>
+          <p>試著拉寬波數分布，觀察下圖的波包在起點如何收窄。中、下圖都用相同的高斯形狀設定係數，分別做兩個實驗。</p>
+          <p><strong>古典</strong>　把位移相加，曲線有正負，表示原子往哪一側偏移。</p>
+          <p><strong>量子</strong>　|1<sub>k</sub>⟩ 代表只有第 k 個模態多一份激發。每一項都只有一個聲子，量到波數 k 的機率為 |c<sub>k</sub>|²。</p>
+          <p class="q-call">|ψ⟩ = Σ<sub>k</sub> c<sub>k</sub> |1<sub>k</sub>⟩　　Σ<sub>k</sub> |c<sub>k</sub>|² = 1<br>⟨E<sub>激發</sub>⟩ = Σ<sub>k</sub> |c<sub>k</sub>|² ℏω<sub>k</sub></p>
+          <p>下圖把機率振幅相加再取絕對值平方。總聲子數確定，頻率和能量仍有分布。這個單聲子態的平均位移 ⟨u<sub>n</sub>⟩ 處處為零。</p>
+          <details>
+            <summary>下圖的「局域偵測」怎麼定義？</summary>
+            <p>在 L = 256 的週期鏈上，對單聲子波數基底作離散傅立葉變換。理想投影機率 P(n) = |Σ<sub>k</sub> c<sub>k</sub> exp[i(kna − ω<sub>k</sub>t)]|² / L，總和為 1。初相位讓波包在 n = −23 對齊。圖只畫中央區域，實際探測器的響應還取決於耦合。<a href="https://arxiv.org/abs/cond-mat/0112011">聲子數態與位移</a></p>
+          </details>
+          <a class="q-next" href="#defect-modes">接著看雜質如何改變基底 ↓</a>
+        </div>
+      </div>
+    </section>
     <section id="defect-modes" class="panel foundation-grid defect-lesson" aria-labelledby="defect-heading">
       <div>
         <div class="heading-row">
@@ -541,7 +741,8 @@
           <p>對角化對稱矩陣 <b>M</b><sup>−1/2</sup> Φ <b>M</b><sup>−1/2</sup>，把正交歸一的本徵向量左乘 <b>M</b><sup>−1/2</sup> 得 <b>e</b><sub>s</sub>。此時 <b>e</b><sub>s</sub>ᵀ <b>M e</b><sub>j</sub> = δ<sub>sj</sub>。</p>
           <p>模態座標 <i>Q</i><sub>s</sub> = <b>e</b><sub>s</sub>ᵀ <b>M u</b>，速度也同樣投影。各 <i>Q</i><sub>s</sub> 獨立做簡諧振動，再以 <b>u</b> = Σ<sub>s</sub> <i>Q</i><sub>s</sub> <b>e</b><sub>s</sub> 還原。<a href="https://phonopy.github.io/phonopy/formulation.html#dynamical-matrix">質量加權的動力矩陣</a> · <a href="https://www-thphys.physics.ox.ac.uk/people/SteveSimon/texmlhtml/LectureNotes.html">固態物理講義 §8</a></p>
         </details>
-        <p><strong>那為何還會散射？</strong> 在整條鏈的新基底裡，各模態獨立振動。實驗改在遠離雜質的均勻區，用當地的行波基底比較入射與出射。若原先只有 +<i>k</i>，碰撞後多了同頻的 −<i>k</i>，就看到了反射。</p>
+        <p><strong>那為何還會散射？</strong> 在整條鏈的新基底裡，各模態獨立振動。換回均勻鏈的基底，局部質量差使不同行波彼此耦合，原本的 <i>k</i> 不再守恆。遠離雜質後，若右行的 +<i>k</i> 多出同頻左行的 −<i>k</i> 成分，就看到了反射。</p>
+        <p>先跑下方的古典實驗，或直接<a href="#quantum-scattering">逐次偵測單聲子 ↓</a></p>
       </div>
     </section>
   </section>
@@ -693,9 +894,10 @@
         <h3>這和單一聲子的散射有什麼關係？</h3>
         <p>雜質原子也會振動。由於質量與彈簧常數不隨時間改變，且作用力是線性的，散射保持頻率。若從左側送入一個能量 ℏω 的聲子，出射態是兩個方向的疊加。</p>
         <p class="phonon-state" aria-label="一個右行聲子入射，出射態是反射振幅 r 乘以左行態，加上透射振幅 t 乘以右行態">|1<sub>+k</sub>⟩<sub>in</sub> → <i>r</i> |1<sub>−k</sub>⟩<sub>out</sub> + <i>t</i> |1<sub>+k</sub>⟩<sub>out</sub></p>
-        <p>兩側是相同的均勻鏈，左右行波的群速大小相同。由<a href="#theory">散射振幅</a>得到反射機率 |<i>r</i>|² 和透射機率 |<i>t</i>|²。</p>
+        <p>諧振子量子化後，位移算符仍滿足同一組線性運動方程，所以單聲子的模態也有相同的<a href="#theory">散射振幅</a>。兩側材料相同，群速大小相等，反射與透射機率便是 |<i>r</i>|²、|<i>t</i>|²。</p>
         <p id="one-phonon" aria-live="polite"></p>
-        <p>單次理想偵測只會在一側收到整份 ℏω。重複準備相同的單聲子入射態，才能統計這兩個機率。<a href="https://arxiv.org/abs/1811.02732">聲子散射的行波描述</a></p>
+        <p>單頻時，單次理想偵測只會在一側收到整份 ℏω。重複準備相同的單聲子入射態，才能統計這兩個機率。<a href="https://arxiv.org/abs/1811.02732">聲子散射的行波描述</a></p>
+        <button type="button" id="to-counter" class="primary">用這一組發射單聲子 ↓</button>
       </div>
     </section>
     <div class="results-grid">
@@ -749,6 +951,112 @@
     </div>
   </section>
 
+  <section class="below panel quantum" id="quantum-scattering" aria-labelledby="counter-heading">
+    <div class="heading-row">
+      <h2 id="counter-heading" tabindex="-1">一次送一個聲子，哪一端會響？</h2>
+      <div class="switches" role="group" aria-label="單聲子實驗的中央質量">
+        <button data-counter-case="0" aria-pressed="false">無雜質</button>
+        <button data-counter-case="1" aria-pressed="true">重雜質</button>
+        <button data-counter-case="2" aria-pressed="false">輕雜質</button>
+      </div>
+    </div>
+    <p class="subtle">先發射一次，看哪一端亮起。再連續發射一萬次，比較偵測比例和理論值。切換下方視角時會保留計數。</p>
+    <details id="counter-tune">
+      <summary>調整共用參數　<span id="counter-settings"></span></summary>
+      <div id="counter-rails"></div>
+      <p class="q-note">與上方三組實驗同步。調整參數會重設古典實驗與偵測統計。換組或改變入射態只會清除偵測統計。</p>
+    </details>
+    <div class="ratios">
+      <div><span>古典波包 · 反射能量比</span><strong id="law-classical"></strong><small>權重 ω² |Aₖ|²</small></div>
+      <div><span>單頻聲子 · 反射機率</span><strong id="law-single"></strong><small>中心波數 R(k₀)</small></div>
+      <div><span>單聲子波包 · 反射機率</span><strong id="law-packet"></strong><small>權重 |cₖ|²</small></div>
+    </div>
+    <div class="heading-row q-views">
+      <div class="switches" role="group" aria-label="觀察散射的三種視角">
+        <button data-observe="space" aria-pressed="false">實空間</button>
+        <button data-observe="modes" aria-pressed="false">模態機率</button>
+        <button data-observe="clicks" aria-pressed="true">單聲子偵測</button>
+      </div>
+      <div class="switches" id="input-choice" role="group" aria-label="偵測實驗的入射態">
+        <button data-input-law="single" aria-pressed="false">單頻</button>
+        <button data-input-law="packet" aria-pressed="true">有限頻寬波包</button>
+      </div>
+    </div>
+    <div class="q-grid" id="view-space" hidden>
+      <div class="q-dark">
+        <h3>從原子位移看分流</h3>
+        <canvas id="counter-space" role="img" aria-describedby="space-copy" aria-label="同一條古典長鏈在入射時與現在的原子位移"></canvas>
+        <div class="heading-row"><button id="counter-finish">完成古典量測</button><a href="#experiment-guide">回三組同步實驗 ↑</a></div>
+      </div>
+      <div class="q-light">
+        <h3>一張快照能回答什麼？</h3>
+        <p id="space-copy"></p>
+        <p>原子只在平衡位置附近來回，曲線的高度標出水平位移。比較兩側的能量，要把每一側所有原子的動能與彈簧位能加總。</p>
+        <p class="q-call" id="counter-energy"></p>
+        <p>切到「模態機率」，把同樣的高斯振幅形狀用在單聲子的波數係數上，看看權重有什麼不同。</p>
+      </div>
+    </div>
+    <div class="q-grid" id="view-modes" hidden>
+      <div class="q-dark">
+        <h3>同一個激發，兩個可能的方向</h3>
+        <canvas id="counter-modes" role="img" aria-label="向左和向右出射的模態占據機率分布" aria-describedby="modes-sum"></canvas>
+        <p id="modes-sum" class="q-note"></p>
+      </div>
+      <div class="q-light">
+        <h3>每個 k 都有自己的散射振幅</h3>
+        <p>固定的質量差破壞平移對稱性，提供改變晶格動量的途徑。運動方程不隨時間改變，出射頻率仍與入射相同。對每個入射成分，都有左行反射與右行透射兩個可能。</p>
+        <p class="q-call">|ψ<sub>out</sub>⟩ = Σ<sub>k&gt;0</sub> c<sub>k</sub> ( r<sub>k</sub> |1<sub>−k</sub>⟩ + t<sub>k</sub> |1<sub>+k</sub>⟩ )</p>
+        <p id="modes-explain"></p>
+        <p>這張圖只能看見占據機率。對稱的重、輕雜質在此模型有相同機率，兩者的相位差要從<a href="#trace-heading">探針波形</a>辨認。</p>
+      </div>
+    </div>
+    <div class="q-grid" id="view-clicks">
+      <div class="q-dark">
+        <h3>每次重新製備一個右行聲子</h3>
+        <div class="counter-path" aria-hidden="true">
+          <div id="receiver-l" class="receiver"><span>左端 · 反射</span><strong id="left-count">0</strong></div>
+          <div class="path-center">
+            <span>入射 +k →</span>
+            <svg viewBox="0 0 164 45" width="164" height="45">
+              <path d="M69 22H4l9-7M4 22l9 7" fill="none" stroke="#ffc58f" stroke-width="2"/>
+              <path d="M95 22H160l-9-7M160 22l-9 7" fill="none" stroke="#8de5c4" stroke-width="2"/>
+              <path d="M82 0v9" stroke="#a0bec6" stroke-dasharray="2 2"/>
+              <circle cx="82" cy="22" r="10" fill="#92adbb" stroke="#eaf3f1" stroke-width="2"/>
+            </svg>
+            <span id="path-mass"></span>
+          </div>
+          <div id="receiver-r" class="receiver"><span>右端 · 透射</span><strong id="right-count">0</strong></div>
+        </div>
+        <p class="shot-status" role="status" id="click-status"></p>
+        <div class="clicks-history" id="click-history" aria-label="最近 24 次的偵測方向，最新在右"></div>
+        <p class="q-note">最近 24 次，從左讀到右。← 左端收到　→ 右端收到</p>
+        <div class="switches" role="group" aria-label="累加獨立的單聲子入射事件">
+          <button data-shots="1">發射 1 次</button>
+          <button data-shots="10">＋10</button>
+          <button data-shots="100">＋100</button>
+          <button data-shots="1000">＋1,000</button>
+          <button data-shots="10000">＋10,000</button>
+          <button id="counter-clear">清除統計</button>
+        </div>
+        <p class="q-note">每次只有一端收到一個完整激發。箭頭標示傳播方向，亮框表示最近一次的讀出結果。假設無損、無背景且偵測效率為 100%。</p>
+      </div>
+      <div class="q-light">
+        <h3 id="counter-total">累計 0 次</h3>
+        <div class="count-summary">
+          <div><span>反射比例</span><strong id="counter-r">—</strong></div>
+          <div><span>透射比例</span><strong id="counter-t">—</strong></div>
+          <div><span>標準誤（百分點）</span><strong id="counter-sigma">—</strong></div>
+        </div>
+        <canvas id="convergence" role="img" aria-label="累積反射比例與理論反射機率，橫軸為對數發射次數" aria-describedby="counter-outcome"></canvas>
+        <p id="counter-outcome" class="q-call"></p>
+        <details>
+          <summary>理論標準誤怎麼讀？</summary>
+          <p>若理論反射機率為 p，獨立發射 m 次後，左端次數服從二項分布。反射比例的標準差為 √[p(1−p)/m]。次數增加 100 倍，典型波動縮小到 1/10。某一次實驗的偏差仍可能暫時變大。</p>
+        </details>
+      </div>
+    </div>
+    <p class="q-note"><strong>模擬範圍</strong>　實空間使用牛頓方程。模態與偵測使用<a href="#theory">解析散射振幅</a>及 Born 規則，依機率隨機抽樣。頻寬有限時設定 cₖ ∝ Aₖ 並歸一化。這項統計檢查的是抽樣是否符合指定機率，獨立的動力學驗證見<a href="#measurements">古典量測</a>。</p>
+  </section>
   <section class="below panel sweep-panel" id="scans" aria-labelledby="scan-heading">
     <div>
       <div class="heading-row">
@@ -1281,6 +1589,7 @@ const Phonon = (() => {
       + " 的同頻成分。斜率標出可走的方向。要確認是否真的有波轉向，完成量測後，比較無雜質與重雜質的左行能量譜。";
     if (!scanned) $("scan-status").textContent = "圖中的解析曲線使用目前入射波包的能量頻譜。";
     renderResults();
+    syncCounter();
     refreshButtons();
     queueFrame();
   }
@@ -1302,6 +1611,8 @@ const Phonon = (() => {
     $("atom-slow").textContent = slowPlaying ? "暫停慢放" : "慢放";
     $("atom-slow").setAttribute("aria-pressed", slowPlaying);
     for (const rail of rails) rail.disabled = scanActive;
+    for (const {input} of sharedRails) input.disabled = scanActive;
+    $("counter-finish").disabled = run.done || playback === "fast" || scanActive;
     $("scan-wave").disabled = scanActive;
     $("scan-mass").disabled = scanActive;
     $("scan-cancel").hidden = !scanActive;
@@ -1521,6 +1832,526 @@ const Phonon = (() => {
     line(c, to - direction * 3, y + 2.2, to, y, color);
   }
 
+  const quantity = value => value.toLocaleString("en-US");
+  const pct = value => percentage(value) + "%";
+  const activeButton = (key, value) => {
+    for (const button of document.querySelectorAll("[data-" + key + "]")) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-" + key) === String(value));
+    }
+  };
+  const onChoice = (key, select) => {
+    for (const button of document.querySelectorAll("[data-" + key + "]")) {
+      button.addEventListener("click", () => select(button.getAttribute("data-" + key)));
+    }
+  };
+  const formulaTint = "#c1d7dc";
+  const mint = "#8de5c4";
+  const amber = "#ffc58f";
+  const numberDemo = {kind: "fock", level: 1, law: null};
+  let lesson = "number";
+  let prep = 0;
+  let packetFrame = null, packetPrevious = null, packetProgress = 0;
+
+  function resetNumbers() {
+    const {kind, level} = numberDemo;
+    Object.assign(numberDemo, {law: Phonon.numberLaw(kind, level), n: 0, last: null, sum: 0, counts: Array(6).fill(0)});
+    activeButton("state", kind);
+    $("level-control").hidden = kind !== "fock";
+    $("level-down").disabled = level === 0;
+    $("level-up").disabled = level === 4;
+    $("level-energy").textContent = "N = " + level + " · E = " + (level + .5) + " ℏω";
+    $("number-state").textContent = {
+      fock: "確定的數態 |" + level + "⟩。比基態多 " + level + " 份 ℏω。試著增減一級，觀察各能階的機率。",
+      half: "(|0⟩ + |1⟩) / √2。平均激發能量為 ℏω/2，每次只可能量到 0 或 1 個聲子。",
+      coherent: "相干態 |α⟩，|α|² = 1。平均激發能量 ℏω，Poisson 分布 P(N) = exp(−1) / N!。階梯只畫前五級，直方圖也包含 N ≥ 5。",
+    }[kind];
+    drawNumbers();
+  }
+
+  function countNumbers(k) {
+    const d = numberDemo;
+    for (let i = 0; i < k; i++) {
+      d.last = d.law.sample();
+      d.sum += d.last;
+      d.counts[Math.min(5, d.last)]++;
+    }
+    d.n += k;
+    drawNumbers();
+  }
+
+  function drawNumbers() {
+    if (lesson !== "number") return;
+    const {law, counts, n, sum, last} = numberDemo;
+    const {bins, mean} = law;
+    const {c, w, h} = fitCanvas($("ladder-plot"));
+    if (w < 120) return;
+    const split = w * .52;
+    const small = {size: 11, color: formulaTint};
+    label(c, "E / ℏω", 0, 10, small);
+    label(c, "占據機率", split, 10, small);
+    label(c, "⟨N⟩ = " + mean, w, 10, {...small, color: mint, align: "right"});
+    for (let i = 0; i <= 4; i++) {
+      const y = h - 14 - i * (h - 53) / 4;
+      const color = bins[i] > 0 ? mint : "#8ba4b0";
+      label(c, (i + .5).toFixed(1), 0, y, {color, numbers: true});
+      line(c, 29, y, split - 39, y, color, bins[i] ? 2.4 : 1);
+      label(c, "|" + i + "⟩", split - 10, y, {color, align: "right", size: 13});
+      line(c, split, y, w - 55, y, "#2f4854", 7);
+      if (bins[i]) line(c, split, y, split + (w - split - 55) * bins[i], y, mint, 7);
+      label(c, pct(bins[i]), w, y, {color, align: "right", numbers: true, size: 11});
+    }
+    const plot = fitCanvas($("number-plot"));
+    const ctx = plot.c;
+    const bottom = plot.h - 24, y = p => bottom - (bottom - 50) * p;
+    label(ctx, "實測頻率", 0, 12, {color: "#126451"});
+    line(ctx, plot.w - 97, 12, plot.w - 75, 12, "#a95319", 2.5);
+    label(ctx, "理論機率", plot.w, 12, {align: "right", color: "#954818"});
+    for (const p of [0, .5, 1]) {
+      line(ctx, 35, y(p), plot.w, y(p), "#d4dfd6");
+      label(ctx, p * 100 + "%", 30, y(p), {align: "right", size: 11});
+    }
+    const dx = (plot.w - 35) / bins.length;
+    bins.forEach((p, i) => {
+      const x = 35 + dx * (i + .5);
+      const f = n ? counts[i] / n : 0;
+      ctx.fillStyle = "#23836c";
+      ctx.fillRect(x - .27 * dx, y(f), .54 * dx, bottom - y(f));
+      line(ctx, x - .36 * dx, y(p), x + .36 * dx, y(p), "#a95319", 2.6);
+      label(ctx, i < 5 ? String(i) : "≥5", x, bottom + 14, {align: "center", size: 12});
+      const value = n ? quantity(counts[i]) : (100 * p).toFixed(1) + "%";
+      label(ctx, value, x, y(Math.max(f, p)) - 11, {align: "center", size: dx < 46 ? 10 : 11, color: n ? "#126451" : "#914a1c"});
+    });
+    $("number-bins").textContent = bins.map((p, i) => (i === 5 ? "至少 5" : i) + " 個，機率 " + pct(p) + "，測得 " + counts[i] + " 次").join("。");
+    $("number-record").textContent = n
+      ? "最近一次 " + last + " 個 · 共 " + quantity(n) + " 次 · 平均 " + (sum / n).toFixed(3) + " 個。柱上數字為次數。"
+      : "橫軸是單次聲子數 N。橘線為機率，量測後綠柱會顯示實際頻率。";
+    $("count-clear").disabled = n === 0;
+  }
+
+  const preparation = [
+    ["冷卻並隔離聲道", "|g⟩　|0⟩　|g⟩", "讓目標頻率滿足 kBT ≪ ℏω，壓低熱背景。兩端量子位元都在基態，先關閉與聲道的耦合。", "施加 π 脈衝"],
+    ["只準備一份激發", "|e⟩　|0⟩　|g⟩", "以校準的微波 π 脈衝把發射端從 g 翻到 e，接著關掉驅動。控制的是雙能階系統的狀態。光把古典聲波的平均能量調到 ℏω，仍無法保證聲子數為 1。", "開啟耦合"],
+    ["把激發送進聲道", "|g⟩　|1ψ⟩　|g⟩", "調控耦合，透過壓電換能器把激發轉為一個表面聲波聲子。釋放速率隨時間的變化決定波包包絡。理想發射端回到 g，沒有第二份激發可以再送出。", "接收波包"],
+    ["接收端讀出一份激發", "|g⟩　|0⟩　|e⟩", "接收端調整耦合，將波包吸收並讀出量子位元。這裡畫的是成功轉移的理想情形。檢驗多聲子事件還需要另做雙端符合量測。", "重新準備"],
+  ];
+
+  function selectPrep(i) {
+    prep = i;
+    activeButton("prep", i);
+    const [title, ket, note, action] = preparation[i];
+    $("prep-title").textContent = title;
+    $("prep-ket").textContent = ket;
+    $("prep-note").textContent = note;
+    $("prep-step").textContent = action;
+    drawSource();
+  }
+
+  function drawSource() {
+    const {c, w, h} = fitCanvas($("source-plot"));
+    if (w < 100) return;
+    const y = h * .54;
+    const left = w * .23, right = w - left;
+    const ink = {align: "center", color: formulaTint};
+    for (const [x, name, high] of [[left / 2, "發射端", prep === 1], [w - left / 2, "接收端", prep === 3]]) {
+      label(c, name, x, 16, ink);
+      for (const excited of [true, false]) {
+        const py = y + (excited ? -34 : 34);
+        const color = high === excited ? amber : "#78919d";
+        line(c, x - left * .3, py, x + left * .3, py, color, high === excited ? 3 : 1);
+        label(c, excited ? "|e⟩" : "|g⟩", x, py - 13, {...ink, color, size: 14});
+      }
+      label(c, high ? "已激發" : "基態", x, h - 16, {...ink, color: amber});
+    }
+    if (prep === 1) arrow(c, left / 2, y + 28, left / 2, y - 15, amber, 2, 7);
+    label(c, "聲學通道", w / 2, 16, ink);
+    for (const x of [left, right]) {
+      for (let d = -4; d <= 4; d += 4) line(c, x + d, y - 16, x + d, y + 16, "#a0b7c3", 2);
+    }
+    line(c, left + 5, y, right - 5, y, "#62818f");
+    if (prep === 2) {
+      arrow(c, left + 15, y - 65, right - 15, y - 65, mint);
+      c.beginPath();
+      for (let i = 0; i <= 144; i++) {
+        const u = i / 144;
+        c.lineTo(left + 6 + (right - left - 12) * u, y - 47 * Math.exp(-42 * (u - .5) ** 2));
+      }
+      c.fillStyle = "#89e4c538";
+      c.fill();
+      c.strokeStyle = mint;
+      c.lineWidth = 2;
+      c.stroke();
+    }
+    label(c, prep === 2 ? "1 個聲子" : "真空態", w / 2, h - 16, {...ink, color: mint});
+  }
+  function drawPacket() {
+    if (lesson !== "packet") return;
+    const {c, w, h} = fitCanvas($("packet-plot"));
+    if (w < 120) return;
+    const q = modeDemo.q, width = Number($("packet-width").value);
+    const t = Number($("packet-time").value) * .046 / Math.cos(q / 2);
+    const {sites, energy, modes} = Phonon.packetProfile(q, width, t);
+    const left = 12, right = w - 14;
+    const y1 = 70, y2 = 128, y3 = h - 25;
+    const x = n => left + (n + 50) * (right - left) / 100;
+    const ink = {size: 11, color: formulaTint};
+    label(c, "波數機率 |cₖ|²", 0, 14, ink);
+    label(c, "k₀a = " + q.toFixed(2), w, 14, {...ink, align: "right", color: mint});
+    line(c, left, y1, right, y1, "#638390");
+    const maxP = Math.max(...modes.map(m => m.p));
+    for (const m of modes) {
+      const px = left + m.q / Math.PI * (right - left);
+      line(c, px, y1, px, y1 - 41 * m.p / maxP, mint, 1.6);
+    }
+    label(c, "0", left, y1 + 9, ink);
+    label(c, "π", right, y1 + 9, {...ink, align: "right"});
+    label(c, "古典位移  uₙ / Aₘₐₓ", 0, 93, ink);
+    label(c, "局域偵測機率  P(n)", 0, 182, {...ink, color: amber});
+    for (const n of [-50, -25, 0, 25, 50]) {
+      line(c, x(n), 101, x(n), 160, "#334e5b");
+      line(c, x(n), 193, x(n), y3, "#334e5b");
+      label(c, n === 50 ? "50 n" : String(n), x(n), h - 11, {...ink, align: "center"});
+    }
+    for (const [base, field, scale, color] of [[y2, "shift", 28, mint], [y3, "probability", 400, amber]]) {
+      line(c, left, base, right, base, "#638390");
+      c.beginPath();
+      for (const site of sites) {
+        if (Math.abs(site.n) <= 50) c.lineTo(x(site.n), base - scale * site[field]);
+      }
+      c.strokeStyle = color;
+      c.lineWidth = 1.65;
+      c.stroke();
+      if (field === "probability") {
+        c.lineTo(right, base);
+        c.lineTo(left, base);
+        c.fillStyle = "#ffc58f40";
+        c.fill();
+      }
+    }
+    label(c, "峰值 " + pct(Math.max(...sites.map(s => s.probability))), w, 182, {...ink, align: "right", color: amber});
+    $("packet-width-value").value = width.toFixed(2);
+    $("packet-time-value").value = t.toFixed(1);
+    $("packet-readout").textContent = "總聲子數 1 · 平均激發能量 " + energy.toFixed(3) + " ℏ/t₀。沿用上方中心波數，示範頻寬可獨立調整。";
+  }
+
+  function stopPacket() {
+    if (packetFrame !== null) cancelAnimationFrame(packetFrame);
+    packetFrame = packetPrevious = null;
+    $("packet-play").setAttribute("aria-pressed", "false");
+    $("packet-play").textContent = Number($("packet-time").value) === 1000 ? "重播" : "播放";
+  }
+
+  function tickPacket(now) {
+    const el = $("packet-time");
+    if (packetPrevious !== null) {
+      const elapsed = Math.min(60, now - packetPrevious);
+      packetProgress += elapsed * .25 * Math.cos(modeDemo.q / 2);
+      el.value = Math.min(1000, Math.round(packetProgress));
+    }
+    packetPrevious = now;
+    drawPacket();
+    if (Number(el.value) >= 1000) stopPacket();
+    else packetFrame = requestAnimationFrame(tickPacket);
+  }
+
+  function selectLesson(key) {
+    stopPacket();
+    lesson = key;
+    activeButton("lesson", lesson);
+    for (const id of ["number", "source", "packet"]) $("lesson-" + id).hidden = lesson !== id;
+    if (lesson === "number") drawNumbers();
+    if (lesson === "source") selectPrep(prep);
+    if (lesson === "packet") drawPacket();
+  }
+
+  onChoice("lesson", selectLesson);
+  onChoice("next", key => {
+    selectLesson(key);
+    document.querySelector('[data-lesson="' + key + '"]').focus({preventScroll: true});
+    $("quanta").scrollIntoView({block: "start"});
+  });
+  onChoice("state", kind => {
+    if (kind === numberDemo.kind) return;
+    numberDemo.kind = kind;
+    numberDemo.level = 1;
+    resetNumbers();
+  });
+  onChoice("count", k => countNumbers(Number(k)));
+  onChoice("prep", i => selectPrep(Number(i)));
+  $("level-down").onclick = () => { numberDemo.level--; resetNumbers(); };
+  $("level-up").onclick = () => { numberDemo.level++; resetNumbers(); };
+  $("count-clear").onclick = resetNumbers;
+  $("prep-step").onclick = () => selectPrep((prep + 1) % preparation.length);
+  $("packet-play").onclick = () => {
+    if (packetFrame !== null) return stopPacket();
+    if ($("packet-time").value === "1000") $("packet-time").value = 0;
+    packetProgress = Number($("packet-time").value);
+    setModePlaying(false);
+    $("packet-play").textContent = "暫停";
+    $("packet-play").setAttribute("aria-pressed", "true");
+    packetFrame = requestAnimationFrame(tickPacket);
+  };
+  $("packet-rewind").onclick = () => {
+    $("packet-time").value = 0;
+    stopPacket();
+    drawPacket();
+  };
+  $("packet-time").oninput = () => { stopPacket(); drawPacket(); };
+  $("packet-width").oninput = drawPacket;
+  resetNumbers();
+  const lessonSize = new ResizeObserver(() => {
+    if (lesson === "number") drawNumbers();
+    if (lesson === "source") drawSource();
+    if (lesson === "packet") drawPacket();
+  });
+  for (const id of ["ladder-plot", "number-plot", "source-plot", "packet-plot"]) lessonSize.observe($(id));
+  const counter = {view: "clicks", input: "packet", group: 1, law: null, trials: null};
+  const sharedRails = rails.map((rail, i) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "range";
+    input.id = "counter-" + rail.id;
+    for (const name of ["min", "max", "step"]) input[name] = rail[name];
+    const value = document.createElement("output");
+    label.append(["中心波數 k₀a　", "質量差 δ　", "振幅譜寬 σ　"][i], value, input);
+    $("counter-rails").append(label);
+    input.oninput = () => {
+      rail.value = input.value;
+      rewind();
+    };
+    return {input, value};
+  });
+
+  function syncCounter() {
+    const eta = run.systems[counter.group].eta;
+    counter.law = Phonon.scatteringLaw(run.modes, run.q0, eta);
+    sharedRails.forEach(({input, value}, i) => {
+      input.value = rails[i].value;
+      value.value = Number(input.value).toFixed(i === 2 ? 3 : 2);
+    });
+    $("counter-settings").textContent = "k₀a " + run.q0.toFixed(2) + " · δ " + run.delta.toFixed(2) + " · σ " + run.width.toFixed(3);
+    $("path-mass").textContent = run.systems[counter.group].mass.toFixed(2) + " M";
+    activeButton("counter-case", counter.group);
+    for (const key of ["classical", "single", "packet"]) $("law-" + key).textContent = pct(counter.law[key]);
+    clearClicks();
+  }
+
+  function clearClicks() {
+    counter.trials = Phonon.detectorRun(counter.law[counter.input]);
+    showCounter(counter.view);
+  }
+
+  function showCounter(view) {
+    counter.view = view;
+    activeButton("observe", view);
+    activeButton("input-law", counter.input);
+    for (const key of ["space", "modes", "clicks"]) $("view-" + key).hidden = key !== view;
+    $("input-choice").hidden = view === "space";
+    for (const key of ["classical", "single", "packet"]) {
+      $("law-" + key).parentElement.classList.toggle("chosen", key === (view === "space" ? "classical" : counter.input));
+    }
+    if (view === "space") renderSpace();
+    else if (view === "modes") drawModeProbabilities();
+    else renderClicks();
+  }
+
+  function renderSpace() {
+    const group = counter.group;
+    $("space-copy").textContent = names[group] + "組。上排是發射時的位移，下排使用三組同步模擬中的同一份資料。虛線標記中央原子。";
+    $("counter-energy").textContent = measurementReady
+      ? "整包反射能量比量到 " + pct(result[group].R) + "，解析值為 " + pct(counter.law.classical) + "。"
+      : run.done ? "中央或邊界殘能過高，請檢查量測品質。" : "按「完成古典量測」讓波包分離，再讀整包的反射能量比。";
+    $("counter-finish").disabled = run.done || playback === "fast" || scanActive;
+    drawSpace();
+  }
+
+  function drawSpace() {
+    const {c, w, h} = fitCanvas($("counter-space"));
+    if (w < 120) return;
+    const {view, half} = run.config;
+    const x = n => 6 + (w - 12) * (.5 + n / (2 * view));
+    const labels = {size: 12, color: formulaTint};
+    for (const [i, array] of [run.initial.position, run.systems[counter.group].position].entries()) {
+      const top = i * (h - 20) / 2;
+      const y = top + 59;
+      label(c, i ? "目前位移" : "初始位移", 4, top + 10, labels);
+      label(c, "t/t₀ = " + (i ? run.time.toFixed(1) : "0"), w - 4, top + 10, {...labels, align: "right"});
+      line(c, 6, y, w - 6, y, "#5b7884");
+      c.setLineDash([3, 3]);
+      line(c, x(0), top + 18, x(0), top + 100, "#abc1cd");
+      c.setLineDash([]);
+      c.beginPath();
+      for (let n = -view; n <= view; n++) c.lineTo(x(n), y - 270 * array[half + n]);
+      c.lineWidth = 1.35;
+      c.strokeStyle = i ? stageColors[counter.group] : "#c1d7dc";
+      c.stroke();
+    }
+    label(c, "← 左側", 5, h - 10, {...labels, color: amber});
+    label(c, "n = 0", x(0), h - 10, {...labels, align: "center"});
+    label(c, "右側 →", w - 5, h - 10, {...labels, color: mint, align: "right"});
+  }
+
+  function drawModeProbabilities() {
+    const {c, w, h} = fitCanvas($("counter-modes"));
+    if (w < 120) return;
+    const single = counter.input === "single";
+    const R = counter.law[counter.input];
+    const channels = single ? [{q: run.q0, p: 1, left: R, right: 1 - R}] : counter.law.channels;
+    const peak = Math.max(...channels.map(x => x.p));
+    const bottom = h - 38, top = 55;
+    const panelWidth = (w - 34) / 2;
+    const text = {color: formulaTint, size: 11};
+    label(c, "入射峰值 = 1", 0, 12, text);
+    label(c, "虛線為原入射譜", w, 12, {...text, align: "right"});
+    for (const side of ["left", "right"]) {
+      const left = side === "left";
+      const color = left ? amber : mint;
+      const center = (left ? 0 : panelWidth + 30) + panelWidth / 2 + 2;
+      const x = q => center + (left ? -1 : 1) * panelWidth * (q - run.q0) / (10 * run.width);
+      const y = p => bottom - (bottom - top) * p / peak;
+      label(c, left ? "← 反射 " + pct(R) : "透射 " + pct(1 - R) + " →", center, 35, {align: "center", color});
+      label(c, "ka = " + (left ? "−" : "+") + run.q0.toFixed(2), center, bottom + 20, {...text, align: "center"});
+      for (const p of [0, .5, 1]) line(c, center - panelWidth / 2, y(p), center + panelWidth / 2, y(p), "#45616c");
+      if (single) {
+        line(c, center, bottom, center, y(channels[0][side]), color, 7);
+      } else {
+        c.beginPath();
+        for (const channel of channels) c.lineTo(x(channel.q), y(channel[side]));
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.stroke();
+        c.lineTo(x(channels.at(-1).q), bottom);
+        c.lineTo(x(channels[0].q), bottom);
+        c.fillStyle = color + "55";
+        c.fill();
+      }
+      if (!left) {
+        c.beginPath();
+        c.setLineDash([4, 3]);
+        if (single) c.moveTo(center, bottom);
+        for (const channel of channels) c.lineTo(x(channel.q), y(channel.p));
+        c.strokeStyle = "#eaf4f5";
+        c.lineWidth = 1.65;
+        c.stroke();
+        c.setLineDash([]);
+      }
+    }
+    $("modes-sum").textContent = (single ? "只取中心波數。" : "左右各放大中心波數前後 5σ。")
+      + "譜高以入射峰為單位，標題百分比加總各側所有模態。兩側機率合計 100%。";
+    $("modes-explain").textContent = single
+      ? "選單頻時，只有 k₀ 的係數非零。反射機率直接取 |r(k₀)|²，這是無限長行波的理想極限。"
+      : "不同波數的出射態相互正交。只量方向時，左端機率為 Σₖ |cₖ|² R(k)。古典波包的能量另有 ω² 因子，兩者通常略有不同。";
+  }
+
+  function renderClicks() {
+    const {trials, input, law} = counter;
+    const {total, left, right, rate, sigma} = trials.snapshot();
+    const last = trials.recent.at(-1);
+    $("receiver-l").classList.toggle("lit", last === true);
+    $("receiver-r").classList.toggle("lit", last === false);
+    $("left-count").textContent = quantity(left);
+    $("right-count").textContent = quantity(right);
+    $("click-status").textContent = total
+      ? "第 " + quantity(total) + " 次　" + (last ? "左端收到，反射" : "右端收到，透射") + "。累計左 " + quantity(left) + "、右 " + quantity(right) + "。"
+      : "等待發射。兩端都還沒有讀值。";
+    $("click-history").replaceChildren(...Array.from({length: 24}, (_, i) => {
+      const mark = document.createElement("span");
+      const reflected = trials.recent[i];
+      if (reflected !== undefined) {
+        mark.textContent = reflected ? "←" : "→";
+        mark.className = reflected ? "l" : "r";
+        mark.title = "第 " + (total - trials.recent.length + i + 1) + " 次 · " + (reflected ? "反射" : "透射");
+      }
+      return mark;
+    }));
+    $("counter-clear").disabled = !total;
+    $("counter-total").textContent = (input === "single" ? "單頻" : "單聲子波包") + " · 累計 " + quantity(total) + " 次";
+    $("counter-r").textContent = total ? pct(rate) : "—";
+    $("counter-t").textContent = total ? pct(1 - rate) : "—";
+    $("counter-sigma").textContent = total ? percentage(sigma) : "—";
+    const p = law[input];
+    $("counter-outcome").textContent = "理論反射 " + pct(p) + "、透射 " + pct(1 - p) + "。"
+      + (!total ? "觀察綠線在多次測量後如何靠近理論虛線。"
+        : !p ? "兩側質量相同，所有聲子都向右透射。"
+          : total === 1 ? "第一次只會得到 0% 或 100%。再多發射幾次。"
+          : "反射比例與理論相差 " + percentage(Math.abs(rate - p)) + " 個百分點。");
+    drawConvergence();
+  }
+
+  function drawConvergence() {
+    const {c, w, h} = fitCanvas($("convergence"));
+    if (w < 120) return;
+    const p = counter.law[counter.input];
+    const {total, rate} = counter.trials.snapshot();
+    const left = 39, right = w - 18, top = 30, bottom = h - 25;
+    const lastPower = Math.max(4, Math.ceil(Math.log10(total || 1)));
+    const x = n => left + (right - left) * Math.log10(n) / lastPower;
+    const y = f => bottom - f * (bottom - top);
+    label(c, "累積反射比例", 0, 10, {color: "#126451", size: 11});
+    label(c, "發射次數（對數）", w, 10, {align: "right", size: 11});
+    for (const fraction of [0, .5, 1]) {
+      line(c, left, y(fraction), right, y(fraction), "#d2dfd6");
+      label(c, fraction * 100 + "%", left - 6, y(fraction), {align: "right", size: 11});
+    }
+    for (let j = 0; j <= lastPower; j++) {
+      const n = 10 ** j;
+      const tick = n >= 1e6 ? n / 1e6 + "M" : n >= 1e3 ? n / 1e3 + "k" : String(n);
+      line(c, x(n), top, x(n), bottom, "#d2dfd6");
+      label(c, tick, x(n), bottom + 14, {align: "center", size: 11});
+    }
+    if (total) {
+      c.strokeStyle = "#126451";
+      c.lineWidth = 1.8;
+      c.beginPath();
+      for (const sample of counter.trials.history) c.lineTo(x(sample.total), y(sample.rate));
+      c.lineTo(x(total), y(rate));
+      c.stroke();
+    }
+    c.setLineDash([5, 4]);
+    line(c, left, y(p), right, y(p), "#a95319", 1.8);
+    c.setLineDash([]);
+    if (total) circle(c, x(total), y(rate), 4, "#126451");
+  }
+
+  onChoice("counter-case", v => {
+    if (counter.group === Number(v)) return;
+    counter.group = Number(v);
+    syncCounter();
+  });
+  onChoice("input-law", v => {
+    if (counter.input === v) return;
+    counter.input = v;
+    clearClicks();
+  });
+  onChoice("observe", showCounter);
+  onChoice("shots", n => {
+    counter.trials.emit(Number(n));
+    renderClicks();
+  });
+  $("counter-clear").onclick = clearClicks;
+  $("counter-finish").onclick = () => {
+    impactStep = null;
+    revealResult = false;
+    playback = "fast";
+    refreshButtons();
+    queueFrame();
+  };
+  $("to-counter").onclick = () => {
+    if (counter.group !== directionCase || counter.input !== "single") {
+      counter.group = directionCase;
+      counter.input = "single";
+      syncCounter();
+    }
+    showCounter("clicks");
+    $("counter-heading").focus({preventScroll: true});
+    $("quantum-scattering").scrollIntoView({block: "start"});
+  };
+  const counterResize = new ResizeObserver(() => {
+    if (!counter.law) return;
+    if (counter.view === "modes") drawModeProbabilities();
+    if (counter.view === "clicks") drawConvergence();
+    if (counter.view === "space") drawSpace();
+  });
+  for (const id of ["counter-space", "counter-modes", "convergence"]) counterResize.observe($(id));
   function drawDefectModes() {
     const canvas = $("defect-plot");
     const {c, w, h} = fitCanvas(canvas);
@@ -2450,6 +3281,7 @@ const Phonon = (() => {
 
   function renderExperiment() {
     const window = inspectorWindow();
+    if (counter.view === "space") drawSpace();
     drawLattice(window);
     drawAtoms(window);
     drawElastic();
@@ -2501,6 +3333,7 @@ const Phonon = (() => {
     lastFrame = null;
     result = Phonon.measure(run);
     renderResults();
+    if (counter.view === "space") renderSpace();
     drawSweep();
     refreshButtons();
     if (revealResult) showResults();
@@ -2723,10 +3556,12 @@ const Phonon = (() => {
   });
   $("mode-q").addEventListener("input", event => {
     modeDemo.q = Number(event.target.value);
+    drawPacket();
     updateModeReadings();
     restartMode();
   });
   $("mode-play").addEventListener("click", () => {
+    stopPacket();
     if (modeDemo.view !== "single" && modeDemo.time >= 24 / modeReadings().groupSpeed) modeDemo.time = 0;
     setModePlaying(!modeDemo.playing);
   });
@@ -2825,6 +3660,7 @@ const Phonon = (() => {
   $("export").addEventListener("click", exportScan);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && modeDemo.playing) setModePlaying(false);
+    if (document.hidden) stopPacket();
     if (document.hidden && playback === "play") {
       playback = "idle";
       lastFrame = null;
