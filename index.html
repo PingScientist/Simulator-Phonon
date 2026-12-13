@@ -1108,7 +1108,102 @@ const Phonon = (() => {
     });
   }
 
-  return {analytic, createRun, directionSpectra, measure, omega, shortChainMode, spectrum,
+  // Number measurement of one selected oscillator. Tail bin is for display only.
+  function numberLaw(state, level = 1) {
+    const probability = n => {
+      if (state === "fock") return Number(n === level);
+      if (state === "half") return n === 0 || n === 1 ? .5 : 0;
+      let p = Math.exp(-1); // coherent state, |alpha|^2 = 1
+      for (let i = 2; i <= n; i++) p /= i;
+      return p;
+    };
+    const bins = Array.from({length: 5}, (_, i) => probability(i));
+    bins.push(Math.max(0, 1 - bins.reduce((s, p) => s + p, 0)));
+    function sample(random = Math.random) {
+      if (state === "fock") return level;
+      if (state === "half") return random() < .5 ? 0 : 1;
+      let remainder = random();
+      let p = Math.exp(-1);
+      let n = 0;
+      while (remainder >= p && p > 0) {
+        remainder -= p;
+        p /= ++n;
+      }
+      return n;
+    }
+    return {bins, sample, mean: state === "fock" ? level : state === "half" ? .5 : 1};
+  }
+
+  // Same Gaussian envelope in two distinct spaces: displacement coefficients
+  // A_k and single-excitation amplitudes c_k. Finite periodic chain for this demo.
+  function packetProfile(q0, width, time, size = 256) {
+    const modes = [];
+    let norm = 0, amplitudeSum = 0, energy = 0;
+    for (let j = 1; j < size / 2; j++) {
+      const q = 2 * Math.PI * j / size;
+      const amplitude = Math.exp(-.5 * ((q - q0) / width) ** 2);
+      if (amplitude < 1e-12) continue;
+      norm += amplitude ** 2;
+      amplitudeSum += amplitude;
+      energy += amplitude ** 2 * omega(q);
+      modes.push({q, amplitude});
+    }
+    const sites = Array.from({length: size}, (_, i) => {
+      const n = i - size / 2;
+      let real = 0, imag = 0;
+      for (const {q, amplitude} of modes) {
+        const phase = q * (n + 23) - omega(q) * time;
+        real += amplitude * Math.cos(phase);
+        imag += amplitude * Math.sin(phase);
+      }
+      return {n, shift: real / amplitudeSum, probability: (real ** 2 + imag ** 2) / (size * norm)};
+    });
+    return {sites, energy: energy / norm, modes: modes.map(({q, amplitude}) => ({q, p: amplitude ** 2 / norm}))};
+  }
+
+  // Outgoing modes with different wave numbers are orthogonal. Their
+  // probabilities add for a detector that resolves direction only.
+  function scatteringLaw(modes, q0, eta) {
+    const norm = modes.reduce((sum, mode) => sum + mode.amplitude ** 2, 0);
+    const channels = modes.map(({q, amplitude}) => {
+      const p = amplitude ** 2 / norm;
+      const {R, T} = analytic(q, eta);
+      return {q, p, left: p * R, right: p * T};
+    });
+    return {
+      channels,
+      packet: channels.reduce((sum, c) => sum + c.left, 0),
+      single: analytic(q0, eta).R,
+      classical: weightedReflectance(modes, eta),
+    };
+  }
+
+  // Each trial prepares one fresh phonon and reads one ideal detector.
+  // Keep only recent clicks and logarithmically spaced samples of the running mean.
+  function detectorRun(p) {
+    const recent = [], history = [];
+    let total = 0, left = 0;
+    function snapshot() {
+      return {total, left, right: total - left, rate: total ? left / total : null,
+        sigma: total ? Math.sqrt(p * (1 - p) / total) : null};
+    }
+    function emit(count, random = Math.random) {
+      for (let i = 0; i < count; i++) {
+        const reflected = random() < p;
+        total++;
+        if (reflected) left++;
+        if (count - i <= 24) {
+          recent.push(reflected);
+          if (recent.length > 24) recent.shift();
+        }
+        if (total < 100 || total >= history.at(-1).total * 1.04) history.push(snapshot());
+      }
+    }
+    return {emit, snapshot, recent, history};
+  }
+
+  return {analytic, createRun, detectorRun, directionSpectra, measure, numberLaw, omega,
+    packetProfile, scatteringLaw, shortChainMode, spectrum,
     travelingEnergy, weightedReflectance, wrapPhase};
 })();
 </script>

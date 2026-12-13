@@ -185,3 +185,88 @@ test('broadband energy passage differs from group delay and weak reflection hide
     assert.equal(weak[index].delayR, null);
   }
 });
+
+function seeded(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+}
+
+test('number measurement preserves integer outcomes, Poisson tail and ensemble means', () => {
+  for (let n = 0; n <= 4; n++) {
+    const fock = physics.numberLaw('fock', n);
+    assert.equal(fock.mean, n);
+    assert.equal(fock.bins[n], 1);
+    assert.equal(fock.sample(), n);
+  }
+  for (const [kind, mean] of [['half', .5], ['coherent', 1]]) {
+    const law = physics.numberLaw(kind);
+    const random = seeded(234);
+    const counts = [0, 0, 0, 0, 0, 0];
+    let sum = 0;
+    for (let i = 0; i < 50000; i++) {
+      const n = law.sample(random);
+      assert.ok(Number.isInteger(n) && n >= 0);
+      if (kind === 'half') assert.ok(n <= 1);
+      sum += n;
+      counts[Math.min(n, 5)]++;
+    }
+    close(sum / 50000, mean, .012);
+    close(law.bins.reduce((s, p) => s + p, 0), 1, 1e-14);
+    law.bins.forEach((p, i) => close(counts[i] / 50000, p, .008));
+    if (kind === 'coherent') {
+      close(law.bins[2], .5 / Math.E, 1e-14);
+      assert.ok(law.sample(() => .99999) > 5);
+    }
+  }
+});
+
+test('one excitation remains normalized in both the mode and local packet bases', () => {
+  for (const [q, width] of [[.45, .08], [1.8, .16], [2.45, .22]]) {
+    for (const t of [0, 46 / Math.cos(q / 2)]) {
+      const {sites, modes, energy} = physics.packetProfile(q, width, t);
+      close(sites.reduce((s, x) => s + x.probability, 0), 1, 1e-12);
+      close(modes.reduce((s, x) => s + x.p, 0), 1, 1e-12);
+      close(energy, modes.reduce((s, x) => s + x.p * physics.omega(x.q), 0), 1e-12);
+      const center = sites.reduce((s, x) => s + x.n * x.probability, 0);
+      close(center, t === 0 ? -23 : 23, 1);
+    }
+  }
+});
+
+test('scatter probabilities distinguish center, number and energy weights', () => {
+  const modes = [1, 2].map(q => ({q, frequency: physics.omega(q), amplitude: 1}));
+  const R = q => physics.analytic(q, .6).R;
+  const law = physics.scatteringLaw(modes, 1.5, .6);
+  close(law.single, R(1.5), 1e-14);
+  close(law.packet, (R(1) + R(2)) / 2, 1e-14);
+  assert.ok(law.classical > law.packet && law.packet !== law.single);
+  const run = physics.createRun(nominal);
+  const heavy = physics.scatteringLaw(run.modes, run.q0, .6);
+  close(heavy.packet, physics.scatteringLaw(run.modes, run.q0, -.6).packet, 1e-14);
+  close(heavy.channels.reduce((s, c) => s + c.left + c.right, 0), 1, 1e-12);
+  close(heavy.single, .363738, 1e-6);
+  close(heavy.classical, .36431, .00001);
+  assert.equal(physics.scatteringLaw(run.modes, run.q0, 0).packet, 0);
+});
+
+test('one detector per trial, independent batches, binomial uncertainty and bounded trace', () => {
+  for (const p of [0, .363738, 1]) {
+    const run = physics.detectorRun(p);
+    const random = seeded(123);
+    assert.equal(run.snapshot().rate, null);
+    let total = 0;
+    for (const n of [1, 10, 100, 1000, 10000, 50000]) {
+      run.emit(n, random);
+      total += n;
+      const stats = run.snapshot();
+      assert.equal(stats.left + stats.right, total);
+      assert.equal(stats.total, total);
+      close(stats.sigma, Math.sqrt(p * (1 - p) / total), 1e-15);
+      assert.equal(run.recent.length, Math.min(24, total));
+    }
+    close(run.snapshot().rate, p, p === 0 || p === 1 ? 0 : .01);
+    assert.ok(run.history.length < 300);
+  }
+});
